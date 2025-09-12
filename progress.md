@@ -88,3 +88,12 @@ Files created/modified:
 Resumo:
 - Implementado near-miss snackbar, dica única (marca hintUsed), partilha via ShareService, i18n pt-PT.
 
+2025-09-12T11:25:00Z — Step 14-15: Testes e CI
+
+Files created/modified:
+- test/** (unit, widget, golden-ish), integration_test/app_flow_test.dart
+- .github/workflows/ci.yml
+
+Resumo:
+- Todos os testes passam localmente; CI com analyze e test.
+

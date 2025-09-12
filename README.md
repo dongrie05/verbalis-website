@@ -6,7 +6,13 @@ Estado CI: [![CI](https://github.com/USER/REPO/actions/workflows/ci.yml/badge.sv
 
 Quickstart
 - flutter pub get
+- flutter gen-l10n --arb-dir=lib/l10n --template-arb-file=intl_pt.arb --output-dir=lib/l10n
+- dart run build_runner build -d
 - flutter run
+
+Testes
+- flutter analyze --no-fatal-warnings
+- flutter test
 
 ## Getting Started
 
