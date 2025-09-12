@@ -49,3 +49,12 @@ Files created:
 Resumo:
 - checkGuess com estados (correct/near-miss/wrong), useHint, fetchDailyPuzzle de assets e validadores para estrutura do puzzle.
 
+2025-09-12T10:20:00Z — Step 6: Repository e providers
+
+Files created:
+- lib/core/repositories/puzzle_repository.dart
+- lib/core/providers/puzzle_controller.dart
+
+Resumo:
+- Repositório com cache Hive; provider com StateNotifier, seleção e submissão, init Hive.
+

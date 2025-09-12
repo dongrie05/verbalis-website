@@ -1,0 +1,21 @@
+{
+  "id": "2025-09-10-ptPT-001",
+  "lang": "pt-PT",
+  "difficulty": "médio",
+  "seed": 12345,
+  "words": [
+    "cão", "gato", "lobo", "raposa",
+    "maçã", "pêra", "uva", "pêssego",
+    "vermelho", "azul", "verde", "amarelo",
+    "carro", "comboio", "avião", "barco"
+  ],
+  "groups": [
+    {"label": "Animais", "items": ["cão", "gato", "lobo", "raposa"], "color": "#A1C"},
+    {"label": "Frutas", "items": ["maçã", "pêra", "uva", "pêssego"], "color": "#1AC"},
+    {"label": "Cores", "items": ["vermelho", "azul", "verde", "amarelo"], "color": "#CA1"},
+    {"label": "Transportes", "items": ["carro", "comboio", "avião", "barco"], "color": "#AC1"}
+  ],
+  "hints": ["Pensa em categorias do quotidiano"],
+  "createdAt": "2025-09-10T00:00:00Z",
+  "version": 1
+}
