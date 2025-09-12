@@ -5,6 +5,7 @@ import 'package:verbalis/core/models/history_entry.dart';
 import 'package:verbalis/core/models/puzzle.dart';
 import 'package:verbalis/core/models/puzzle_state.dart';
 import 'package:verbalis/core/repositories/puzzle_repository.dart';
+import 'package:verbalis/core/services/share_service.dart';
 import 'package:verbalis/core/usecases/check_guess.dart';
 
 final hiveInitProvider = FutureProvider<void>((ref) async {
@@ -22,6 +23,10 @@ final hiveInitProvider = FutureProvider<void>((ref) async {
 
 final puzzleRepositoryProvider = Provider<PuzzleRepository>((ref) {
   return PuzzleRepository();
+});
+
+final shareServiceProvider = Provider<ShareService>((ref) {
+  return SharePlusShareService();
 });
 
 class PuzzleController extends StateNotifier<AsyncValue<PuzzleState>> {
@@ -103,6 +108,15 @@ class PuzzleController extends StateNotifier<AsyncValue<PuzzleState>> {
     return result;
   }
 
+  Future<void> shareResult(ShareService share) async {
+    final current = state.value;
+    if (current == null) return;
+    final id = current.puzzle.id;
+    final resolved = current.resolvedGroupIndexes.length;
+    final msg = 'Verbalis $id — $resolved/4 grupos resolvidos';
+    await share.shareText(msg);
+  }
+
   Future<void> _persistProgress(PuzzleState s) async {
     final existing = _repo.getProgress(s.puzzle.id);
     final progress = PuzzleProgress(
@@ -127,6 +141,14 @@ class PuzzleController extends StateNotifier<AsyncValue<PuzzleState>> {
       errors: s.errors,
       completed: true,
     ));
+  }
+
+  Future<void> markHintUsed() async {
+    final current = state.value;
+    if (current == null || current.hintUsed) return;
+    final updated = current.copyWith(hintUsed: true);
+    state = AsyncValue.data(updated);
+    await _persistProgress(updated);
   }
 }
 

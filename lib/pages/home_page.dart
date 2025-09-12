@@ -1,30 +1,32 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:verbalis/l10n/app_localizations.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(title: const Text('Verbalis')),
+      appBar: AppBar(title: Text(t.appTitle)),
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             FilledButton(
               onPressed: () => context.go('/daily'),
-              child: const Text('Jogo diário'),
+              child: Text(t.homeDaily),
             ),
             const SizedBox(height: 12),
             OutlinedButton(
               onPressed: () => context.go('/history'),
-              child: const Text('Histórico'),
+              child: Text(t.homeHistory),
             ),
             const SizedBox(height: 12),
             TextButton(
               onPressed: () => context.go('/settings'),
-              child: const Text('Definições'),
+              child: Text(t.homeSettings),
             ),
           ],
         ),

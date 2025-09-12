@@ -69,3 +69,11 @@ Files created/modified:
 Resumo:
 - Esqueleto UI Material 3, navegação, Semantics em WordTile, assets adicionados.
 
+2025-09-12T10:45:00Z — Step 10: Persistência Hive
+
+Files modified:
+- lib/core/providers/puzzle_controller.dart
+
+Resumo:
+- Guarda progresso e histórico; inicializa progresso ao carregar; atualiza após submissões.
+

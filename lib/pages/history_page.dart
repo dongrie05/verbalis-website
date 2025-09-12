@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:verbalis/l10n/app_localizations.dart';
 
 class HistoryPage extends StatelessWidget {
   const HistoryPage({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(title: const Text('Histórico')),
-      body: const Center(child: Text('Sem entradas ainda.')),
+      appBar: AppBar(title: Text(t.homeHistory)),
+      body: Center(child: Text(t.historyEmpty)),
     );
   }
 }

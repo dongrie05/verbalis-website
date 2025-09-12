@@ -1,0 +1,13 @@
+{
+  "appTitle": "Verbalis",
+  "homeDaily": "Jogo diário",
+  "homeHistory": "Histórico",
+  "homeSettings": "Definições",
+  "submit": "Submeter",
+  "hint": "Dica",
+  "share": "Partilhar",
+  "nearMiss": "Quase! 3/4 corretas.",
+  "initError": "Erro de inicialização: {error}",
+  "historyEmpty": "Sem entradas ainda."
+}
+
