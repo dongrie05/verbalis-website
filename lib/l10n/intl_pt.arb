@@ -15,6 +15,17 @@
   "word": "PALAVRA",
   "continueLevel": "CONTINUAR NÍVEL 2",
   "premiumBanner": "Desfrute do Verbalis sem interrupções",
-  "learnMore": "SAIBA MAIS"
+  "learnMore": "SAIBA MAIS",
+  "settings": "Definições",
+  "music": "Música",
+  "sound": "Som",
+  "changeAppearance": "Alterar Aparência",
+  "textStyle": "Estilo de Texto",
+  "about": "Acerca de",
+  "feedbackMessage": "Por favor, não hesite em deixar feedback",
+  "contactUs": "CONTACTAR-NOS",
+  "language": "Idioma",
+  "portuguese": "Português",
+  "english": "English"
 }
 

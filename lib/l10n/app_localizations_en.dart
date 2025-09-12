@@ -60,4 +60,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get learnMore => 'LEARN MORE';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get music => 'Music';
+
+  @override
+  String get sound => 'Sound';
+
+  @override
+  String get changeAppearance => 'Change Appearance';
+
+  @override
+  String get textStyle => 'Text Style';
+
+  @override
+  String get about => 'About';
+
+  @override
+  String get feedbackMessage => 'Please don\'t hesitate to leave feedback';
+
+  @override
+  String get contactUs => 'CONTACT US';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get portuguese => 'Português';
+
+  @override
+  String get english => 'English';
 }

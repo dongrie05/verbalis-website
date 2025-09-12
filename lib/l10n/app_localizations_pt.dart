@@ -60,4 +60,37 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get learnMore => 'SAIBA MAIS';
+
+  @override
+  String get settings => 'Definições';
+
+  @override
+  String get music => 'Música';
+
+  @override
+  String get sound => 'Som';
+
+  @override
+  String get changeAppearance => 'Alterar Aparência';
+
+  @override
+  String get textStyle => 'Estilo de Texto';
+
+  @override
+  String get about => 'Acerca de';
+
+  @override
+  String get feedbackMessage => 'Por favor, não hesite em deixar feedback';
+
+  @override
+  String get contactUs => 'CONTACTAR-NOS';
+
+  @override
+  String get language => 'Idioma';
+
+  @override
+  String get portuguese => 'Português';
+
+  @override
+  String get english => 'English';
 }

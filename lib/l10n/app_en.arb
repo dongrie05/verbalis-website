@@ -15,5 +15,16 @@
   "word": "WORD",
   "continueLevel": "CONTINUE LEVEL 2",
   "premiumBanner": "Enjoy Verbalis without interruptions",
-  "learnMore": "LEARN MORE"
+  "learnMore": "LEARN MORE",
+  "settings": "Settings",
+  "music": "Music",
+  "sound": "Sound",
+  "changeAppearance": "Change Appearance",
+  "textStyle": "Text Style",
+  "about": "About",
+  "feedbackMessage": "Please don't hesitate to leave feedback",
+  "contactUs": "CONTACT US",
+  "language": "Language",
+  "portuguese": "Português",
+  "english": "English"
 }

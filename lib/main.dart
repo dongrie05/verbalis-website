@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:verbalis/core/providers/puzzle_controller.dart';
+import 'package:verbalis/core/providers/settings_controller.dart';
 import 'package:verbalis/l10n/app_localizations.dart';
 import 'package:verbalis/pages/daily_page.dart';
 import 'package:verbalis/pages/history_page.dart';
@@ -19,6 +20,8 @@ class MyApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(settingsProvider);
+    
     final router = GoRouter(
       initialLocation: '/',
       routes: [
@@ -35,7 +38,9 @@ class MyApp extends ConsumerWidget {
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+        brightness: settings.isDarkMode ? Brightness.dark : Brightness.light,
       ),
+      locale: settings.currentLocale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [
         AppLocalizations.delegate,
