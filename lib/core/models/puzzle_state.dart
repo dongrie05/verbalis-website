@@ -8,6 +8,7 @@ class PuzzleState {
   final List<int> resolvedGroupIndexes;
   final bool hintUsed;
   final int errors;
+  final List<List<String>> dragZones;
 
   const PuzzleState({
     required this.puzzle,
@@ -16,6 +17,7 @@ class PuzzleState {
     required this.resolvedGroupIndexes,
     required this.hintUsed,
     required this.errors,
+    this.dragZones = const [[], [], [], []],
   });
 
   List<Group> get resolvedGroups {
@@ -28,6 +30,7 @@ class PuzzleState {
     List<int>? resolvedGroupIndexes,
     bool? hintUsed,
     int? errors,
+    List<List<String>>? dragZones,
   }) {
     return PuzzleState(
       puzzle: puzzle,
@@ -37,6 +40,7 @@ class PuzzleState {
           resolvedGroupIndexes ?? this.resolvedGroupIndexes,
       hintUsed: hintUsed ?? this.hintUsed,
       errors: errors ?? this.errors,
+      dragZones: dragZones ?? this.dragZones,
     );
   }
 }

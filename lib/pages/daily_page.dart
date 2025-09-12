@@ -5,9 +5,9 @@ import 'package:go_router/go_router.dart';
 import 'package:verbalis/core/models/puzzle_state.dart';
 import 'package:verbalis/core/providers/puzzle_controller.dart';
 import 'package:verbalis/core/providers/settings_controller.dart';
-import 'package:verbalis/core/usecases/check_guess.dart';
 import 'package:verbalis/l10n/app_localizations.dart';
 import 'package:verbalis/widgets/category_group.dart';
+import 'package:verbalis/widgets/drop_zone.dart';
 import 'package:verbalis/widgets/word_tile.dart';
 
 class DailyPage extends ConsumerStatefulWidget {
@@ -57,18 +57,21 @@ class _DailyPageState extends ConsumerState<DailyPage> {
                 // Instruções
                 _buildInstructions(context, t),
                 
-                // Categorias resolvidas
-                if (s.resolvedGroups.isNotEmpty) ...[
-                  _buildResolvedGroups(context, s),
-                ],
-                
-                // Grid de palavras
-                Expanded(
-                  child: _buildWordGrid(context, s, t),
-                ),
-                
-                // Botões de ação
-                _buildActionButtons(context, s, t),
+                        // Categorias resolvidas
+                        if (s.resolvedGroups.isNotEmpty) ...[
+                          _buildResolvedGroups(context, s),
+                        ],
+                        
+                        // Zonas de drop
+                        _buildDropZones(context, s, t),
+                        
+                        // Grid de palavras
+                        Expanded(
+                          child: _buildWordGrid(context, s, t),
+                        ),
+                        
+                        // Botões de ação
+                        _buildActionButtons(context, s, t),
               ],
             ),
           ),
@@ -158,7 +161,7 @@ class _DailyPageState extends ConsumerState<DailyPage> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Text(
-        t.groupFourWords,
+        'Arraste as palavras para as linhas abaixo. Quando 4 palavras da mesma categoria estiverem alinhadas, elas serão bloqueadas automaticamente.',
         style: theme.textTheme.bodyLarge?.copyWith(
           color: colorScheme.onSurface,
           fontWeight: FontWeight.w500,
@@ -181,13 +184,57 @@ class _DailyPageState extends ConsumerState<DailyPage> {
     );
   }
 
+  Widget _buildDropZones(BuildContext context, PuzzleState state, AppLocalizations t) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    
+    return Container(
+      margin: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: colorScheme.surface.withValues(alpha: 0.9),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: colorScheme.outline.withValues(alpha: 0.3),
+        ),
+      ),
+      child: Column(
+        children: [
+          Text(
+            'Arraste 4 palavras para cada linha',
+            style: theme.textTheme.titleMedium?.copyWith(
+              color: colorScheme.onSurface,
+              fontWeight: FontWeight.w600,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 16),
+          ...List.generate(4, (index) => DropZone(
+            index: index,
+            words: state.dragZones[index],
+            onWordDropped: (word, zoneIndex) {
+              ref.read(puzzleControllerProvider.notifier).addWordToZone(word, zoneIndex);
+            },
+            onWordRemoved: (word) {
+              ref.read(puzzleControllerProvider.notifier).removeWordFromZone(word);
+            },
+            color: _getZoneColor(index),
+          )),
+        ],
+      ),
+    );
+  }
+
   Widget _buildWordGrid(BuildContext context, PuzzleState state, AppLocalizations t) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     
-    // Filtrar palavras que não estão em grupos resolvidos
+    // Filtrar palavras que não estão em grupos resolvidos nem nas zonas de drop
     final resolvedWords = state.resolvedGroups.expand((group) => group.items).toSet();
-    final availableWords = state.puzzle.words.where((word) => !resolvedWords.contains(word)).toList();
+    final droppedWords = state.dragZones.expand((zone) => zone).toSet();
+    final availableWords = state.puzzle.words.where((word) => 
+      !resolvedWords.contains(word) && !droppedWords.contains(word)
+    ).toList();
     
     return Container(
       margin: const EdgeInsets.all(16),
@@ -209,15 +256,19 @@ class _DailyPageState extends ConsumerState<DailyPage> {
         itemCount: availableWords.length,
         itemBuilder: (context, index) {
           final word = availableWords[index];
-          final isSelected = state.selected.contains(word);
           
           return WordTile(
-            word: word,
-            selected: isSelected,
-            onTap: () {
-              ref.read(puzzleControllerProvider.notifier).toggleSelection(word);
-            },
-          );
+                    word: word,
+                    selected: false,
+                    onTap: () {},
+                    isDraggable: true,
+                    onDragStarted: () {
+                      // Opcional: adicionar feedback visual
+                    },
+                    onDragEnd: () {
+                      // Opcional: adicionar feedback visual
+                    },
+                  );
         },
       ),
     );
@@ -231,43 +282,23 @@ class _DailyPageState extends ConsumerState<DailyPage> {
       padding: const EdgeInsets.all(16),
       child: Row(
         children: [
-          // Submit button
+          // Hint button
           Expanded(
-            child: FilledButton.icon(
-              onPressed: state.selected.length == 4 ? () {
-                final result = ref.read(puzzleControllerProvider.notifier).submitSelection();
-                _handleSubmitResult(context, result, t);
+            child: OutlinedButton.icon(
+              onPressed: state.puzzle.hints.isNotEmpty ? () {
+                final hint = state.puzzle.hints.first;
+                ref.read(puzzleControllerProvider.notifier).markHintUsed();
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('${t.hint}: $hint')),
+                );
               } : null,
-              icon: const Icon(Icons.check),
-              label: Text(t.submit),
-              style: FilledButton.styleFrom(
-                backgroundColor: colorScheme.primary,
-                foregroundColor: colorScheme.onPrimary,
+              icon: const Icon(Icons.lightbulb_outline),
+              label: Text(t.hint),
+              style: OutlinedButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
-              ),
-            ),
-          ),
-          
-          const SizedBox(width: 12),
-          
-          // Hint button
-          OutlinedButton.icon(
-            onPressed: state.puzzle.hints.isNotEmpty ? () {
-              final hint = state.puzzle.hints.first;
-              ref.read(puzzleControllerProvider.notifier).markHintUsed();
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('${t.hint}: $hint')),
-              );
-            } : null,
-            icon: const Icon(Icons.lightbulb_outline),
-            label: Text(t.hint),
-            style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
               ),
             ),
           ),
@@ -295,35 +326,18 @@ class _DailyPageState extends ConsumerState<DailyPage> {
     );
   }
 
-  void _handleSubmitResult(BuildContext context, CheckResult result, AppLocalizations t) {
-    switch (result.status) {
-      case CheckStatus.correct:
-        // Incrementar nível quando correto
-        ref.read(settingsProvider.notifier).incrementLevel();
-        
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(t.correct),
-            backgroundColor: Colors.green,
-          ),
-        );
-        break;
-      case CheckStatus.nearMiss:
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(t.nearMiss),
-            backgroundColor: Colors.orange,
-          ),
-        );
-        break;
-      case CheckStatus.wrong:
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(t.incorrect),
-            backgroundColor: Colors.red,
-          ),
-        );
-        break;
+  Color _getZoneColor(int index) {
+    switch (index) {
+      case 0:
+        return Colors.orange;
+      case 1:
+        return Colors.green;
+      case 2:
+        return Colors.blue;
+      case 3:
+        return Colors.purple;
+      default:
+        return Colors.grey;
     }
   }
 

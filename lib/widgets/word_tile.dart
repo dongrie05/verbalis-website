@@ -6,6 +6,9 @@ class WordTile extends StatelessWidget {
   final VoidCallback onTap;
   final bool isGrouped;
   final Color? groupColor;
+  final bool isDraggable;
+  final VoidCallback? onDragStarted;
+  final VoidCallback? onDragEnd;
 
   const WordTile({
     super.key, 
@@ -14,6 +17,9 @@ class WordTile extends StatelessWidget {
     required this.onTap,
     this.isGrouped = false,
     this.groupColor,
+    this.isDraggable = true,
+    this.onDragStarted,
+    this.onDragEnd,
   });
 
   @override
@@ -39,42 +45,85 @@ class WordTile extends StatelessWidget {
       textColor = colorScheme.onSurface;
     }
 
-    return Semantics(
-      button: true,
-      label: 'Palavra: $word',
-      selected: selected,
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
-          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-          decoration: BoxDecoration(
-            color: tileColor,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: borderColor,
-              width: selected || isGrouped ? 2 : 1,
-            ),
-            boxShadow: selected ? [
-              BoxShadow(
-                color: colorScheme.primary.withValues(alpha: 0.2),
-                blurRadius: 4,
-                offset: const Offset(0, 2),
-              ),
-            ] : null,
-          ),
-          child: Text(
-            word,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: selected || isGrouped ? FontWeight.w600 : FontWeight.w500,
-              color: textColor,
-            ),
-            textAlign: TextAlign.center,
-          ),
+    Widget tileWidget = AnimatedContainer(
+      duration: const Duration(milliseconds: 150),
+      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+      decoration: BoxDecoration(
+        color: tileColor,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: borderColor,
+          width: selected || isGrouped ? 2 : 1,
         ),
+        boxShadow: selected ? [
+          BoxShadow(
+            color: colorScheme.primary.withValues(alpha: 0.2),
+            blurRadius: 4,
+            offset: const Offset(0, 2),
+          ),
+        ] : null,
+      ),
+      child: Text(
+        word,
+        style: TextStyle(
+          fontSize: 14,
+          fontWeight: selected || isGrouped ? FontWeight.w600 : FontWeight.w500,
+          color: textColor,
+        ),
+        textAlign: TextAlign.center,
       ),
     );
+
+    if (isDraggable && !isGrouped) {
+      return Semantics(
+        button: true,
+        label: 'Palavra: $word - Arrastar para agrupar',
+        selected: selected,
+        child: Draggable<String>(
+          data: word,
+          onDragStarted: onDragStarted,
+          onDragEnd: (_) => onDragEnd?.call(),
+          feedback: Material(
+            elevation: 8,
+            borderRadius: BorderRadius.circular(12),
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+              decoration: BoxDecoration(
+                color: colorScheme.primary,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                word,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: colorScheme.onPrimary,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ),
+          ),
+          childWhenDragging: Opacity(
+            opacity: 0.3,
+            child: tileWidget,
+          ),
+          child: GestureDetector(
+            onTap: onTap,
+            child: tileWidget,
+          ),
+        ),
+      );
+    } else {
+      return Semantics(
+        button: true,
+        label: 'Palavra: $word',
+        selected: selected,
+        child: GestureDetector(
+          onTap: onTap,
+          child: tileWidget,
+        ),
+      );
+    }
   }
 }
 
