@@ -182,7 +182,7 @@ abstract class AppLocalizations {
   /// No description provided for @continueLevel.
   ///
   /// In en, this message translates to:
-  /// **'CONTINUE LEVEL 2'**
+  /// **'CONTINUE LEVEL'**
   String get continueLevel;
 
   /// No description provided for @premiumBanner.

@@ -53,7 +53,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get word => 'PALAVRA';
 
   @override
-  String get continueLevel => 'CONTINUAR NÍVEL 2';
+  String get continueLevel => 'CONTINUAR NÍVEL';
 
   @override
   String get premiumBanner => 'Desfrute do Verbalis sem interrupções';
