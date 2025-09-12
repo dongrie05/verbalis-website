@@ -1,5 +1,5 @@
-import 'package:verbalis/core/models/puzzle.dart';
 import 'package:verbalis/core/models/group.dart';
+import 'package:verbalis/core/models/puzzle.dart';
 
 class PuzzleState {
   final Puzzle puzzle;

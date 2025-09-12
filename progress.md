@@ -30,3 +30,11 @@ Files created/modified:
 Resumo:
 - Modelos com @HiveType e fields; adapters gerados com build_runner.
 
+2025-09-12T10:00:00Z — Step 4: Diacritics normalize
+
+Files created:
+- lib/core/utils/diacritics.dart
+
+Resumo:
+- Função normalize remove diacríticos e faz lowercase apenas para comparações.
+
