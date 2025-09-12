@@ -14,7 +14,7 @@ void main() {
   testWidgets('Home renders', (tester) async {
     await tester.pumpWidget(ProviderScope(
       overrides: [
-        hiveInitProvider.overrideWith((ref) async => null),
+        hiveInitProvider.overrideWith((ref) async {}),
       ],
       child: const app.MyApp(),
     ));
