@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
+import 'app_localizations_en.dart';
 import 'app_localizations_pt.dart';
 
 // ignore_for_file: type=lint
@@ -90,68 +91,111 @@ abstract class AppLocalizations {
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
     Locale('pt')
   ];
 
   /// No description provided for @appTitle.
   ///
-  /// In pt, this message translates to:
+  /// In en, this message translates to:
   /// **'Verbalis'**
   String get appTitle;
 
   /// No description provided for @homeDaily.
   ///
-  /// In pt, this message translates to:
-  /// **'Jogo diário'**
+  /// In en, this message translates to:
+  /// **'Daily game'**
   String get homeDaily;
 
   /// No description provided for @homeHistory.
   ///
-  /// In pt, this message translates to:
-  /// **'Histórico'**
+  /// In en, this message translates to:
+  /// **'History'**
   String get homeHistory;
 
   /// No description provided for @homeSettings.
   ///
-  /// In pt, this message translates to:
-  /// **'Definições'**
+  /// In en, this message translates to:
+  /// **'Settings'**
   String get homeSettings;
 
   /// No description provided for @submit.
   ///
-  /// In pt, this message translates to:
-  /// **'Submeter'**
+  /// In en, this message translates to:
+  /// **'Submit'**
   String get submit;
 
   /// No description provided for @hint.
   ///
-  /// In pt, this message translates to:
-  /// **'Dica'**
+  /// In en, this message translates to:
+  /// **'Hint'**
   String get hint;
 
   /// No description provided for @share.
   ///
-  /// In pt, this message translates to:
-  /// **'Partilhar'**
+  /// In en, this message translates to:
+  /// **'Share'**
   String get share;
 
   /// No description provided for @nearMiss.
   ///
-  /// In pt, this message translates to:
-  /// **'Quase! 3/4 corretas.'**
+  /// In en, this message translates to:
+  /// **'Almost! 3/4 correct.'**
   String get nearMiss;
 
   /// No description provided for @initError.
   ///
-  /// In pt, this message translates to:
-  /// **'Erro de inicialização: {error}'**
+  /// In en, this message translates to:
+  /// **'Initialization error: {error}'**
   String initError(Object error);
 
   /// No description provided for @historyEmpty.
   ///
-  /// In pt, this message translates to:
-  /// **'Sem entradas ainda.'**
+  /// In en, this message translates to:
+  /// **'No entries yet.'**
   String get historyEmpty;
+
+  /// No description provided for @dailyChallenge.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Challenge'**
+  String get dailyChallenge;
+
+  /// No description provided for @open.
+  ///
+  /// In en, this message translates to:
+  /// **'OPEN'**
+  String get open;
+
+  /// No description provided for @connect.
+  ///
+  /// In en, this message translates to:
+  /// **'CONNECT'**
+  String get connect;
+
+  /// No description provided for @word.
+  ///
+  /// In en, this message translates to:
+  /// **'WORD'**
+  String get word;
+
+  /// No description provided for @continueLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'CONTINUE LEVEL 2'**
+  String get continueLevel;
+
+  /// No description provided for @premiumBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Enjoy Verbalis without interruptions'**
+  String get premiumBanner;
+
+  /// No description provided for @learnMore.
+  ///
+  /// In en, this message translates to:
+  /// **'LEARN MORE'**
+  String get learnMore;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
@@ -163,7 +207,7 @@ class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> 
   }
 
   @override
-  bool isSupported(Locale locale) => <String>['pt'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['en', 'pt'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -174,6 +218,7 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
 
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'en': return AppLocalizationsEn();
     case 'pt': return AppLocalizationsPt();
   }
 

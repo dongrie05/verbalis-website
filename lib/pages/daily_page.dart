@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:verbalis/core/providers/puzzle_controller.dart';
 import 'package:verbalis/core/usecases/check_guess.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:verbalis/l10n/app_localizations.dart';
 
 class DailyPage extends ConsumerStatefulWidget {
   const DailyPage({super.key});

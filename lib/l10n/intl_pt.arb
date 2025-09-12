@@ -8,6 +8,13 @@
   "share": "Partilhar",
   "nearMiss": "Quase! 3/4 corretas.",
   "initError": "Erro de inicialização: {error}",
-  "historyEmpty": "Sem entradas ainda."
+  "historyEmpty": "Sem entradas ainda.",
+  "dailyChallenge": "Desafio Diário",
+  "open": "ABRIR",
+  "connect": "CONECTAR",
+  "word": "PALAVRA",
+  "continueLevel": "CONTINUAR NÍVEL 2",
+  "premiumBanner": "Desfrute do Verbalis sem interrupções",
+  "learnMore": "SAIBA MAIS"
 }
 

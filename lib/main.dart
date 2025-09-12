@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
 import 'package:verbalis/core/providers/puzzle_controller.dart';
+import 'package:verbalis/l10n/app_localizations.dart';
 import 'package:verbalis/pages/daily_page.dart';
 import 'package:verbalis/pages/history_page.dart';
 import 'package:verbalis/pages/home_page.dart';
 import 'package:verbalis/pages/settings_page.dart';
-import 'package:go_router/go_router.dart';
 
 void main() {
   runApp(const ProviderScope(child: MyApp()));

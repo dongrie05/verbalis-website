@@ -1,0 +1,19 @@
+{
+  "appTitle": "Verbalis",
+  "homeDaily": "Daily game",
+  "homeHistory": "History",
+  "homeSettings": "Settings",
+  "submit": "Submit",
+  "hint": "Hint",
+  "share": "Share",
+  "nearMiss": "Almost! 3/4 correct.",
+  "initError": "Initialization error: {error}",
+  "historyEmpty": "No entries yet.",
+  "dailyChallenge": "Daily Challenge",
+  "open": "OPEN",
+  "connect": "CONNECT",
+  "word": "WORD",
+  "continueLevel": "CONTINUE LEVEL 2",
+  "premiumBanner": "Enjoy Verbalis without interruptions",
+  "learnMore": "LEARN MORE"
+}

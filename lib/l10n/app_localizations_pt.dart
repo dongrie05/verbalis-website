@@ -39,4 +39,25 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get historyEmpty => 'Sem entradas ainda.';
+
+  @override
+  String get dailyChallenge => 'Desafio Diário';
+
+  @override
+  String get open => 'ABRIR';
+
+  @override
+  String get connect => 'CONECTAR';
+
+  @override
+  String get word => 'PALAVRA';
+
+  @override
+  String get continueLevel => 'CONTINUAR NÍVEL 2';
+
+  @override
+  String get premiumBanner => 'Desfrute do Verbalis sem interrupções';
+
+  @override
+  String get learnMore => 'SAIBA MAIS';
 }
