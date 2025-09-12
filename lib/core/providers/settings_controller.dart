@@ -10,6 +10,7 @@ class SettingsState {
   final Locale currentLocale;
   final bool isDarkMode;
   final double textScale;
+  final int currentLevel;
 
   const SettingsState({
     this.musicEnabled = true,
@@ -19,6 +20,7 @@ class SettingsState {
     this.currentLocale = const Locale('pt', 'PT'),
     this.isDarkMode = false,
     this.textScale = 1.0,
+    this.currentLevel = 1,
   });
 
   SettingsState copyWith({
@@ -29,6 +31,7 @@ class SettingsState {
     Locale? currentLocale,
     bool? isDarkMode,
     double? textScale,
+    int? currentLevel,
   }) {
     return SettingsState(
       musicEnabled: musicEnabled ?? this.musicEnabled,
@@ -38,6 +41,7 @@ class SettingsState {
       currentLocale: currentLocale ?? this.currentLocale,
       isDarkMode: isDarkMode ?? this.isDarkMode,
       textScale: textScale ?? this.textScale,
+      currentLevel: currentLevel ?? this.currentLevel,
     );
   }
 }
@@ -54,6 +58,7 @@ class SettingsController extends StateNotifier<SettingsState> {
   static const String _localeKey = 'current_locale';
   static const String _darkModeKey = 'dark_mode';
   static const String _textScaleKey = 'text_scale';
+  static const String _currentLevelKey = 'current_level';
 
   Future<void> _loadSettings() async {
     final prefs = await SharedPreferences.getInstance();
@@ -65,6 +70,7 @@ class SettingsController extends StateNotifier<SettingsState> {
     final localeCode = prefs.getString(_localeKey) ?? 'pt_PT';
     final isDarkMode = prefs.getBool(_darkModeKey) ?? false;
     final textScale = prefs.getDouble(_textScaleKey) ?? 1.0;
+    final currentLevel = prefs.getInt(_currentLevelKey) ?? 1;
 
     final locale = Locale(
       localeCode.split('_')[0],
@@ -79,6 +85,7 @@ class SettingsController extends StateNotifier<SettingsState> {
       currentLocale: locale,
       isDarkMode: isDarkMode,
       textScale: textScale,
+      currentLevel: currentLevel,
     );
   }
 
@@ -122,6 +129,16 @@ class SettingsController extends StateNotifier<SettingsState> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setDouble(_textScaleKey, scale);
     state = state.copyWith(textScale: scale);
+  }
+
+  Future<void> setCurrentLevel(int level) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_currentLevelKey, level);
+    state = state.copyWith(currentLevel: level);
+  }
+
+  Future<void> incrementLevel() async {
+    await setCurrentLevel(state.currentLevel + 1);
   }
 }
 

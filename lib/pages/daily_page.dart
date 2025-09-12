@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:verbalis/core/models/puzzle_state.dart';
 import 'package:verbalis/core/providers/puzzle_controller.dart';
+import 'package:verbalis/core/providers/settings_controller.dart';
 import 'package:verbalis/core/usecases/check_guess.dart';
 import 'package:verbalis/l10n/app_localizations.dart';
 import 'package:verbalis/widgets/category_group.dart';
@@ -79,6 +80,7 @@ class _DailyPageState extends ConsumerState<DailyPage> {
   Widget _buildHeader(BuildContext context, AppLocalizations t, PuzzleState state) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final settings = ref.watch(settingsProvider);
     
     return Container(
       padding: const EdgeInsets.all(16),
@@ -121,7 +123,7 @@ class _DailyPageState extends ConsumerState<DailyPage> {
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(
-              '${t.level} 1',
+              '${t.level} ${settings.currentLevel}',
               style: TextStyle(
                 color: colorScheme.onPrimary,
                 fontWeight: FontWeight.bold,
@@ -296,6 +298,9 @@ class _DailyPageState extends ConsumerState<DailyPage> {
   void _handleSubmitResult(BuildContext context, CheckResult result, AppLocalizations t) {
     switch (result.status) {
       case CheckStatus.correct:
+        // Incrementar nível quando correto
+        ref.read(settingsProvider.notifier).incrementLevel();
+        
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(t.correct),

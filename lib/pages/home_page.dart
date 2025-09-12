@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
+import 'package:verbalis/core/providers/settings_controller.dart';
 import 'package:verbalis/l10n/app_localizations.dart';
 
-class HomePage extends StatelessWidget {
+class HomePage extends ConsumerWidget {
   const HomePage({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final settings = ref.watch(settingsProvider);
     
     return Scaffold(
       body: Container(
@@ -171,7 +175,7 @@ class HomePage extends StatelessWidget {
                   child: FilledButton.icon(
                     onPressed: () => context.go('/daily'),
                     icon: const Icon(Icons.play_circle_outline),
-                    label: Text(t.continueLevel),
+                    label: Text('${t.continueLevel} ${settings.currentLevel}'),
                     style: FilledButton.styleFrom(
                       backgroundColor: colorScheme.primary,
                       foregroundColor: colorScheme.onPrimary,
