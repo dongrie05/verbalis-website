@@ -161,7 +161,7 @@ class HomePage extends ConsumerWidget {
                         title: t.word,
                         icon: Icons.text_fields,
                         isSelected: true,
-                        onTap: () => context.go('/daily'),
+                        onTap: () => context.go('/calendar'),
                       ),
                     ),
                   ],
@@ -173,7 +173,7 @@ class HomePage extends ConsumerWidget {
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton.icon(
-                    onPressed: () => context.go('/daily'),
+                    onPressed: () => context.go('/calendar'),
                     icon: const Icon(Icons.play_circle_outline),
                     label: Text('${t.continueLevel} ${settings.currentLevel}'),
                     style: FilledButton.styleFrom(

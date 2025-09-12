@@ -114,4 +114,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get backToMenu => 'Voltar ao Menu';
+
+  @override
+  String get calendar => 'Calendário';
+
+  @override
+  String get selectDate => 'Selecione uma data';
+
+  @override
+  String get play => 'JOGAR';
 }

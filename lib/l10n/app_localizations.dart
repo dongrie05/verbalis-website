@@ -304,6 +304,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back to Menu'**
   String get backToMenu;
+
+  /// No description provided for @calendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get calendar;
+
+  /// No description provided for @selectDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a date'**
+  String get selectDate;
+
+  /// No description provided for @play.
+  ///
+  /// In en, this message translates to:
+  /// **'PLAY'**
+  String get play;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

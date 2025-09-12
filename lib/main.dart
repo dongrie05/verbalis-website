@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:verbalis/core/providers/puzzle_controller.dart';
 import 'package:verbalis/core/providers/settings_controller.dart';
 import 'package:verbalis/l10n/app_localizations.dart';
+import 'package:verbalis/pages/calendar_page.dart';
 import 'package:verbalis/pages/daily_page.dart';
 import 'package:verbalis/pages/history_page.dart';
 import 'package:verbalis/pages/home_page.dart';
@@ -22,15 +23,16 @@ class MyApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider);
     
-    final router = GoRouter(
-      initialLocation: '/',
-      routes: [
-        GoRoute(path: '/', builder: (c, s) => const HomePage()),
-        GoRoute(path: '/daily', builder: (c, s) => const DailyPage()),
-        GoRoute(path: '/history', builder: (c, s) => const HistoryPage()),
-        GoRoute(path: '/settings', builder: (c, s) => const SettingsPage()),
-      ],
-    );
+            final router = GoRouter(
+              initialLocation: '/',
+              routes: [
+                GoRoute(path: '/', builder: (c, s) => const HomePage()),
+                GoRoute(path: '/calendar', builder: (c, s) => const CalendarPage()),
+                GoRoute(path: '/daily', builder: (c, s) => const DailyPage()),
+                GoRoute(path: '/history', builder: (c, s) => const HistoryPage()),
+                GoRoute(path: '/settings', builder: (c, s) => const SettingsPage()),
+              ],
+            );
 
     return MaterialApp.router(
       title: 'Verbalis',

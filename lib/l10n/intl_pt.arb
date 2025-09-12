@@ -37,6 +37,9 @@
   "nearMiss": "Quase! 3/4 corretas.",
   "gameComplete": "Parabéns! Jogo completo!",
   "selectFourWords": "Selecione quatro palavras",
-  "backToMenu": "Voltar ao Menu"
+  "backToMenu": "Voltar ao Menu",
+  "calendar": "Calendário",
+  "selectDate": "Selecione uma data",
+  "play": "JOGAR"
 }
 
