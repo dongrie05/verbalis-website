@@ -14,15 +14,13 @@ Testes
 - flutter analyze --no-fatal-warnings
 - flutter test
 
-## Getting Started
+## Roadmap
 
-This project is a starting point for a Flutter application.
+- MVP Connections (diário, seleção, validação, dica, partilha)
+- Acessibilidade e i18n (pt-PT)
+- Testes unitários, widget e integração
+- CI GitHub Actions
 
-A few resources to get you started if this is your first Flutter project:
+## Licença
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Uso educacional. Sem garantias.
