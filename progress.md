@@ -17,3 +17,16 @@ Files modified:
 Result:
 - flutter analyze returns 0 issues by default.
 
+2025-09-12T09:55:00Z — Step 3: Implement models + Hive adapters
+
+Files created/modified:
+- lib/core/models/puzzle.dart
+- lib/core/models/group.dart
+- lib/core/models/history_entry.dart
+- lib/core/models/puzzle_meta.dart
+- lib/core/models/puzzle_state.dart
+- Generated *.g.dart via build_runner
+
+Resumo:
+- Modelos com @HiveType e fields; adapters gerados com build_runner.
+
