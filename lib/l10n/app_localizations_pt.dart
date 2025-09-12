@@ -93,4 +93,25 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get english => 'English';
+
+  @override
+  String get level => 'NÍVEL';
+
+  @override
+  String get groupFourWords => 'Agrupe quatro palavras colocando-as numa linha';
+
+  @override
+  String get correct => 'Correto!';
+
+  @override
+  String get incorrect => 'Incorreto';
+
+  @override
+  String get gameComplete => 'Parabéns! Jogo completo!';
+
+  @override
+  String get selectFourWords => 'Selecione quatro palavras';
+
+  @override
+  String get backToMenu => 'Voltar ao Menu';
 }

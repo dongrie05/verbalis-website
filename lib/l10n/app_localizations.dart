@@ -262,6 +262,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'English'**
   String get english;
+
+  /// No description provided for @level.
+  ///
+  /// In en, this message translates to:
+  /// **'LEVEL'**
+  String get level;
+
+  /// No description provided for @groupFourWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Group four word tiles by putting them in one row'**
+  String get groupFourWords;
+
+  /// No description provided for @correct.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct!'**
+  String get correct;
+
+  /// No description provided for @incorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect'**
+  String get incorrect;
+
+  /// No description provided for @gameComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Congratulations! Game complete!'**
+  String get gameComplete;
+
+  /// No description provided for @selectFourWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Select four words'**
+  String get selectFourWords;
+
+  /// No description provided for @backToMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Menu'**
+  String get backToMenu;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

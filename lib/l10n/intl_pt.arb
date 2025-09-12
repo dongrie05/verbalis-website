@@ -26,6 +26,17 @@
   "contactUs": "CONTACTAR-NOS",
   "language": "Idioma",
   "portuguese": "Português",
-  "english": "English"
+  "english": "English",
+  "level": "NÍVEL",
+  "groupFourWords": "Agrupe quatro palavras colocando-as numa linha",
+  "submit": "Submeter",
+  "hint": "Dica",
+  "share": "Partilhar",
+  "correct": "Correto!",
+  "incorrect": "Incorreto",
+  "nearMiss": "Quase! 3/4 corretas.",
+  "gameComplete": "Parabéns! Jogo completo!",
+  "selectFourWords": "Selecione quatro palavras",
+  "backToMenu": "Voltar ao Menu"
 }
 

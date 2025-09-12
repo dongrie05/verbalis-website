@@ -4,18 +4,20 @@
   "difficulty": "médio",
   "seed": 12345,
   "words": [
-    "cão", "gato", "lobo", "raposa",
-    "maçã", "pêra", "uva", "pêssego",
-    "vermelho", "azul", "verde", "amarelo",
-    "carro", "comboio", "avião", "barco"
+    "TABLET", "PHONE", "TV", "LAPTOP",
+    "TOWEL", "SOAP", "SHAMPOO", "LOTION",
+    "SPOON", "SHEET", "STOVE", "TOASTER",
+    "PAN", "PLATE", "FRIDGE", "BLANKET",
+    "OVEN", "LIVING ROOM", "PILLOW", "CUP",
+    "BATHROOM", "KITCHEN", "MATTRESS", "BEDROOM"
   ],
   "groups": [
-    {"label": "Animais", "items": ["cão", "gato", "lobo", "raposa"], "color": "#A1C"},
-    {"label": "Frutas", "items": ["maçã", "pêra", "uva", "pêssego"], "color": "#1AC"},
-    {"label": "Cores", "items": ["vermelho", "azul", "verde", "amarelo"], "color": "#CA1"},
-    {"label": "Transportes", "items": ["carro", "comboio", "avião", "barco"], "color": "#AC1"}
+    {"label": "ELECTRONICS", "items": ["TABLET", "PHONE", "TV", "LAPTOP"], "color": "orange"},
+    {"label": "BATHROOM ITEMS", "items": ["TOWEL", "SOAP", "SHAMPOO", "LOTION"], "color": "green"},
+    {"label": "KITCHEN ITEMS", "items": ["SPOON", "PAN", "PLATE", "CUP"], "color": "blue"},
+    {"label": "BEDROOM ITEMS", "items": ["SHEET", "BLANKET", "PILLOW", "MATTRESS"], "color": "purple"}
   ],
-  "hints": ["Pensa em categorias do quotidiano"],
+  "hints": ["Pensa em categorias de objetos domésticos"],
   "createdAt": "2025-09-10T00:00:00Z",
   "version": 1
 }

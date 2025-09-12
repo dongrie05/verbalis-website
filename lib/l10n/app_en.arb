@@ -26,5 +26,16 @@
   "contactUs": "CONTACT US",
   "language": "Language",
   "portuguese": "Português",
-  "english": "English"
+  "english": "English",
+  "level": "LEVEL",
+  "groupFourWords": "Group four word tiles by putting them in one row",
+  "submit": "Submit",
+  "hint": "Hint",
+  "share": "Share",
+  "correct": "Correct!",
+  "incorrect": "Incorrect",
+  "nearMiss": "Almost! 3/4 correct.",
+  "gameComplete": "Congratulations! Game complete!",
+  "selectFourWords": "Select four words",
+  "backToMenu": "Back to Menu"
 }

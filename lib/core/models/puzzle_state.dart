@@ -18,6 +18,10 @@ class PuzzleState {
     required this.errors,
   });
 
+  List<Group> get resolvedGroups {
+    return resolvedGroupIndexes.map((index) => groups[index]).toList();
+  }
+
   PuzzleState copyWith({
     List<String>? selected,
     List<Group>? groups,

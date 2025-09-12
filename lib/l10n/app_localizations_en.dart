@@ -93,4 +93,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get english => 'English';
+
+  @override
+  String get level => 'LEVEL';
+
+  @override
+  String get groupFourWords => 'Group four word tiles by putting them in one row';
+
+  @override
+  String get correct => 'Correct!';
+
+  @override
+  String get incorrect => 'Incorrect';
+
+  @override
+  String get gameComplete => 'Congratulations! Game complete!';
+
+  @override
+  String get selectFourWords => 'Select four words';
+
+  @override
+  String get backToMenu => 'Back to Menu';
 }
