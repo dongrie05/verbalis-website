@@ -58,3 +58,14 @@ Files created:
 Resumo:
 - Repositório com cache Hive; provider com StateNotifier, seleção e submissão, init Hive.
 
+2025-09-12T10:35:00Z — Step 7-9: UI, widgets e assets
+
+Files created/modified:
+- lib/pages/home_page.dart, daily_page.dart, puzzle_page.dart, history_page.dart, settings_page.dart
+- lib/widgets/word_tile.dart, action_bar.dart, mosaic_share.dart
+- lib/main.dart (GoRouter + ProviderScope)
+- assets/puzzles/pt-PT/* (10 ficheiros, inclui 2025-09-10-ptPT-001.json)
+
+Resumo:
+- Esqueleto UI Material 3, navegação, Semantics em WordTile, assets adicionados.
+

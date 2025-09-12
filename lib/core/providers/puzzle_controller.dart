@@ -33,14 +33,26 @@ class PuzzleController extends StateNotifier<AsyncValue<PuzzleState>> {
     state = const AsyncValue.loading();
     try {
       final puzzle = await _repo.getDaily(now);
-      state = AsyncValue.data(PuzzleState(
+      final existing = _repo.getProgress(puzzle.id);
+      final initialState = PuzzleState(
         puzzle: puzzle,
-        selected: const [],
+        selected: existing?.selectedWords ?? const [],
         groups: puzzle.groups,
-        resolvedGroupIndexes: const [],
-        hintUsed: false,
-        errors: 0,
-      ));
+        resolvedGroupIndexes: existing?.groupsResolved ?? const [],
+        hintUsed: existing?.hintUsed ?? false,
+        errors: existing?.errors ?? 0,
+      );
+      state = AsyncValue.data(initialState);
+      if (existing == null) {
+        await _repo.saveProgress(PuzzleProgress(
+          puzzleId: puzzle.id,
+          groupsResolved: const [],
+          errors: 0,
+          hintUsed: false,
+          startTime: DateTime.now(),
+          selectedWords: const [],
+        ));
+      }
     } catch (e, st) {
       state = AsyncValue.error(e, st);
     }
@@ -73,15 +85,48 @@ class PuzzleController extends StateNotifier<AsyncValue<PuzzleState>> {
         isResolved: true,
       );
       final resolved = List<int>.from(current.resolvedGroupIndexes)..add(idx);
-      state = AsyncValue.data(current.copyWith(
+      final updated = current.copyWith(
         selected: const [],
         groups: updatedGroups,
         resolvedGroupIndexes: resolved,
-      ));
+      );
+      state = AsyncValue.data(updated);
+      _persistProgress(updated);
+      if (resolved.length >= 4) {
+        _finishPuzzle(updated);
+      }
     } else if (result.status == CheckStatus.wrong) {
-      state = AsyncValue.data(current.copyWith(errors: current.errors + 1));
+      final updated = current.copyWith(errors: current.errors + 1);
+      state = AsyncValue.data(updated);
+      _persistProgress(updated);
     }
     return result;
+  }
+
+  Future<void> _persistProgress(PuzzleState s) async {
+    final existing = _repo.getProgress(s.puzzle.id);
+    final progress = PuzzleProgress(
+      puzzleId: s.puzzle.id,
+      groupsResolved: s.resolvedGroupIndexes,
+      errors: s.errors,
+      hintUsed: s.hintUsed,
+      startTime: existing?.startTime ?? DateTime.now(),
+      selectedWords: s.selected,
+    );
+    await _repo.saveProgress(progress);
+  }
+
+  Future<void> _finishPuzzle(PuzzleState s) async {
+    final existing = _repo.getProgress(s.puzzle.id);
+    final start = existing?.startTime ?? DateTime.now();
+    final duration = DateTime.now().difference(start).inSeconds;
+    await _repo.addHistory(HistoryEntry(
+      puzzleId: s.puzzle.id,
+      finishedAt: DateTime.now(),
+      durationSec: duration,
+      errors: s.errors,
+      completed: true,
+    ));
   }
 }
 
