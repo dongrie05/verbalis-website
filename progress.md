@@ -77,3 +77,14 @@ Files modified:
 Resumo:
 - Guarda progresso e histórico; inicializa progresso ao carregar; atualiza após submissões.
 
+2025-09-12T11:10:00Z — Step 11-13: Comportamentos UI, partilha e i18n
+
+Files created/modified:
+- lib/core/services/share_service.dart
+- lib/pages/*.dart (uso de i18n e ações de Dica/Partilhar)
+- lib/main.dart (AppLocalizations, MaterialApp.router)
+- lib/l10n/intl_pt.arb e ficheiros gerados
+
+Resumo:
+- Implementado near-miss snackbar, dica única (marca hintUsed), partilha via ShareService, i18n pt-PT.
+
