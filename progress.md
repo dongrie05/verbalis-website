@@ -38,3 +38,14 @@ Files created:
 Resumo:
 - Função normalize remove diacríticos e faz lowercase apenas para comparações.
 
+2025-09-12T10:10:00Z — Step 5: Usecases e validators
+
+Files created:
+- lib/core/usecases/check_guess.dart
+- lib/core/usecases/use_hint.dart
+- lib/core/usecases/fetch_daily_puzzle.dart
+- lib/core/usecases/validators.dart
+
+Resumo:
+- checkGuess com estados (correct/near-miss/wrong), useHint, fetchDailyPuzzle de assets e validadores para estrutura do puzzle.
+
