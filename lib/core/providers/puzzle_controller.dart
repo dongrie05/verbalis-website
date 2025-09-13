@@ -328,6 +328,11 @@ class PuzzleController extends StateNotifier<AsyncValue<PuzzleState>> {
     final existing = _repo.getProgress(s.puzzle.id);
     final start = existing?.startTime ?? DateTime.now();
     final duration = DateTime.now().difference(start).inSeconds;
+    
+    // Save final progress
+    await _persistProgress(s);
+    
+    // Add to history
     await _repo.addHistory(HistoryEntry(
       puzzleId: s.puzzle.id,
       finishedAt: DateTime.now(),
@@ -335,6 +340,37 @@ class PuzzleController extends StateNotifier<AsyncValue<PuzzleState>> {
       errors: s.errors,
       completed: true,
     ));
+    
+    // Show level completion screen
+    _showLevelCompletion(s);
+  }
+
+  void _showLevelCompletion(PuzzleState s) {
+    // This will be handled by the UI layer
+    // The state will include a flag to show completion screen
+    final updated = s.copyWith(showLevelCompletion: true);
+    state = AsyncValue.data(updated);
+  }
+
+  void hideLevelCompletion() {
+    final current = state.value;
+    if (current != null) {
+      final updated = current.copyWith(showLevelCompletion: false);
+      state = AsyncValue.data(updated);
+    }
+  }
+
+  Future<void> nextLevel() async {
+    final current = state.value;
+    if (current != null) {
+      // Extract level number from puzzle ID
+      final levelMatch = RegExp(r'level-(\d+)').firstMatch(current.puzzle.id);
+      if (levelMatch != null) {
+        final currentLevel = int.parse(levelMatch.group(1)!);
+        final nextLevel = currentLevel + 1;
+        await loadLevel(nextLevel);
+      }
+    }
   }
 
 

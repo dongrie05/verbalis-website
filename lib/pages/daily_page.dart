@@ -6,6 +6,7 @@ import 'package:verbalis/core/models/puzzle_state.dart';
 import 'package:verbalis/core/providers/puzzle_controller.dart';
 import 'package:verbalis/core/providers/settings_controller.dart';
 import 'package:verbalis/l10n/app_localizations.dart';
+import 'package:verbalis/widgets/level_completion_dialog.dart';
 import 'package:verbalis/widgets/word_grid.dart';
 
 class DailyPage extends ConsumerStatefulWidget {
@@ -49,22 +50,30 @@ class _DailyPageState extends ConsumerState<DailyPage> {
           child: state.when(
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (e, _) => Center(child: Text('Erro: $e')),
-            data: (s) => Column(
+            data: (s) => Stack(
               children: [
-                // Header com progresso, dicas e menu
-                _buildHeader(context, t, s),
-                
-                // Word grid for drag and drop
-                Expanded(
-                  child: WordGrid(
-                    words: s.wordGrid,
-                    resolvedGroupIndexes: s.resolvedGroupIndexes,
-                    groups: s.groups,
-                  ),
+                Column(
+                  children: [
+                    // Header com progresso, dicas e menu
+                    _buildHeader(context, t, s),
+                    
+                    // Word grid for drag and drop
+                    Expanded(
+                      child: WordGrid(
+                        words: s.wordGrid,
+                        resolvedGroupIndexes: s.resolvedGroupIndexes,
+                        groups: s.groups,
+                      ),
+                    ),
+                    
+                    // Ad banner space
+                    _buildAdBanner(context),
+                  ],
                 ),
                 
-                // Ad banner space
-                _buildAdBanner(context),
+                // Level completion dialog
+                if (s.showLevelCompletion)
+                  _buildLevelCompletionOverlay(context, s),
               ],
             ),
           ),
@@ -353,6 +362,23 @@ class _DailyPageState extends ConsumerState<DailyPage> {
             color: colorScheme.onSurface.withValues(alpha: 0.6),
             fontSize: 14,
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLevelCompletionOverlay(BuildContext context, PuzzleState state) {
+    // Extract current level from puzzle ID
+    final levelMatch = RegExp(r'level-(\d+)').firstMatch(state.puzzle.id);
+    final currentLevel = levelMatch != null ? int.parse(levelMatch.group(1)!) : 1;
+    final nextLevel = currentLevel + 1;
+    
+    return Container(
+      color: Colors.black.withValues(alpha: 0.5),
+      child: Center(
+        child: LevelCompletionDialog(
+          currentLevel: currentLevel,
+          nextLevel: nextLevel,
         ),
       ),
     );
