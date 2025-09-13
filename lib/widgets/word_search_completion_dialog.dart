@@ -77,7 +77,7 @@ class WordSearchCompletionDialog extends ConsumerWidget {
                 
                 const SizedBox(height: 32),
                 
-                // Happy emoji
+                // Success emoji
                 Text(
                   '🎉',
                   style: TextStyle(fontSize: 100),
@@ -92,11 +92,11 @@ class WordSearchCompletionDialog extends ConsumerWidget {
                     SizedBox(
                       width: double.infinity,
                       child: FilledButton(
-                        onPressed: () async {
+                        onPressed: () {
                           ref.read(wordSearchControllerProvider.notifier).hideLevelCompletion();
-                          await ref.read(wordSearchControllerProvider.notifier).nextLevel();
+                          ref.read(wordSearchControllerProvider.notifier).nextLevel();
                           // Update current level in settings
-                          ref.read(settingsProvider.notifier).setCurrentWordSearchLevel(nextLevel);
+                          ref.read(settingsProvider.notifier).setCurrentLevel(nextLevel);
                         },
                         style: FilledButton.styleFrom(
                           backgroundColor: colorScheme.primary,

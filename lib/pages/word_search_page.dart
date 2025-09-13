@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:verbalis/core/models/word_search_puzzle.dart';
-import 'package:verbalis/core/providers/settings_controller.dart';
 import 'package:verbalis/core/providers/word_search_controller.dart';
 import 'package:verbalis/l10n/app_localizations.dart';
 import 'package:verbalis/widgets/word_search_completion_dialog.dart';
@@ -18,20 +16,11 @@ class WordSearchPage extends ConsumerStatefulWidget {
 
 class _WordSearchPageState extends ConsumerState<WordSearchPage> {
   @override
-  void initState() {
-    super.initState();
-    Future.microtask(() {
-      final settings = ref.read(settingsProvider);
-      ref.read(wordSearchControllerProvider.notifier).loadLevel(settings.currentWordSearchLevel);
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final state = ref.watch(wordSearchControllerProvider);
-    final t = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final t = AppLocalizations.of(context)!;
+    final state = ref.watch(wordSearchControllerProvider);
 
     return Scaffold(
       body: Container(
@@ -56,43 +45,21 @@ class _WordSearchPageState extends ConsumerState<WordSearchPage> {
                       // Header
                       _buildHeader(context, t, s),
                       
-                      // Game content
+                      // Word list
+                      _buildWordList(context, s),
+                      
+                      // Game grid
                       Expanded(
-                        child: Row(
-                          children: [
-                            // Word grid
-                            Expanded(
-                              flex: 3,
-                              child: WordSearchGrid(
-                                puzzle: s.puzzle,
-                                selectedCells: s.selectedCells,
-                                foundWords: s.foundWords,
-                                onCellTap: (row, col) {
-                                  if (s.isSelecting) {
-                                    ref.read(wordSearchControllerProvider.notifier)
-                                        .updateSelection(row, col);
-                                  } else {
-                                    ref.read(wordSearchControllerProvider.notifier)
-                                        .startSelection(row, col);
-                                  }
-                                },
-                                onCellLongPress: (row, col) {
-                                  ref.read(wordSearchControllerProvider.notifier)
-                                      .startSelection(row, col);
-                                },
-                                onSelectionEnd: () {
-                                  ref.read(wordSearchControllerProvider.notifier)
-                                      .endSelection();
-                                },
-                              ),
-                            ),
-                            
-                            // Word list
-                            Expanded(
-                              flex: 1,
-                              child: _buildWordList(context, s),
-                            ),
-                          ],
+                        child: WordSearchGrid(
+                          puzzle: s.puzzle,
+                          foundWordIndexes: s.foundWordIndexes,
+                          selections: s.selections,
+                          onCellTap: (row, col) {
+                            ref.read(wordSearchControllerProvider.notifier).selectCell(row, col);
+                          },
+                          onSelectionComplete: () {
+                            ref.read(wordSearchControllerProvider.notifier).submitSelection();
+                          },
                         ),
                       ),
                       
@@ -106,10 +73,10 @@ class _WordSearchPageState extends ConsumerState<WordSearchPage> {
     );
   }
 
-  Widget _buildHeader(BuildContext context, AppLocalizations t, WordSearchState state) {
+  Widget _buildHeader(BuildContext context, AppLocalizations t, dynamic state) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-
+    
     return Container(
       padding: const EdgeInsets.all(16),
       child: Row(
@@ -117,10 +84,7 @@ class _WordSearchPageState extends ConsumerState<WordSearchPage> {
           // Back button
           IconButton(
             onPressed: () => context.go('/'),
-            icon: Icon(
-              Icons.arrow_back,
-              color: colorScheme.onSurface,
-            ),
+            icon: Icon(Icons.arrow_back, color: colorScheme.onSurface),
           ),
           
           const SizedBox(width: 8),
@@ -138,7 +102,7 @@ class _WordSearchPageState extends ConsumerState<WordSearchPage> {
                   ),
                 ),
                 Text(
-                  'Nível ${state.puzzle.level} - ${state.puzzle.category}',
+                  'Nível ${state.puzzle.level}',
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: colorScheme.onSurface.withValues(alpha: 0.7),
                   ),
@@ -147,32 +111,31 @@ class _WordSearchPageState extends ConsumerState<WordSearchPage> {
             ),
           ),
           
-          // Progress indicator
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: colorScheme.primary,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Text(
-              '${state.foundWords.length}/${state.puzzle.words.length}',
-              style: TextStyle(
-                color: colorScheme.onPrimary,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
+          // Hint button
+          IconButton(
+            onPressed: () {
+              ref.read(wordSearchControllerProvider.notifier).useHint();
+            },
+            icon: Icon(Icons.lightbulb_outline, color: colorScheme.primary),
+            tooltip: 'Dica',
+          ),
+          
+          // Menu button
+          IconButton(
+            onPressed: () => _showPauseMenu(context),
+            icon: Icon(Icons.more_vert, color: colorScheme.onSurface),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildWordList(BuildContext context, WordSearchState state) {
+  Widget _buildWordList(BuildContext context, dynamic state) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-
+    
     return Container(
-      margin: const EdgeInsets.all(16),
+      margin: const EdgeInsets.symmetric(horizontal: 16),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: colorScheme.surface,
@@ -185,59 +148,54 @@ class _WordSearchPageState extends ConsumerState<WordSearchPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Palavras a encontrar:',
+            'Encontre estas palavras:',
             style: theme.textTheme.titleMedium?.copyWith(
               color: colorScheme.onSurface,
               fontWeight: FontWeight.bold,
             ),
           ),
-          
-          const SizedBox(height: 16),
-          
-          Expanded(
-            child: ListView.builder(
-              itemCount: state.puzzle.words.length,
-              itemBuilder: (context, index) {
-                final word = state.puzzle.words[index];
-                final isFound = state.foundWords.any((found) => found.word == word.word);
-                
-                return Container(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  decoration: BoxDecoration(
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: state.puzzle.words.asMap().entries.map((entry) {
+              final index = entry.key;
+              final word = entry.value;
+              final isFound = state.foundWordIndexes.contains(index);
+              
+              return Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: isFound 
+                      ? colorScheme.primary.withValues(alpha: 0.2)
+                      : colorScheme.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
                     color: isFound 
-                        ? colorScheme.primaryContainer.withValues(alpha: 0.3)
-                        : colorScheme.surface,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: isFound 
-                          ? colorScheme.primary
-                          : colorScheme.outline.withValues(alpha: 0.3),
-                    ),
+                        ? colorScheme.primary
+                        : colorScheme.outline.withValues(alpha: 0.3),
                   ),
-                  child: Text(
-                    word.word,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: isFound 
-                          ? colorScheme.primary
-                          : colorScheme.onSurface,
-                      decoration: isFound ? TextDecoration.lineThrough : null,
-                      fontWeight: isFound ? FontWeight.bold : FontWeight.normal,
-                    ),
+                ),
+                child: Text(
+                  word.word,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: isFound 
+                        ? colorScheme.primary
+                        : colorScheme.onSurface,
+                    decoration: isFound ? TextDecoration.lineThrough : null,
+                    fontWeight: isFound ? FontWeight.bold : FontWeight.normal,
                   ),
-                );
-              },
-            ),
+                ),
+              );
+            }).toList(),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildActionButtons(BuildContext context, AppLocalizations t, WordSearchState state) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
+  Widget _buildActionButtons(BuildContext context, AppLocalizations t, dynamic state) {
+    
     return Container(
       padding: const EdgeInsets.all(16),
       child: Row(
@@ -245,33 +203,34 @@ class _WordSearchPageState extends ConsumerState<WordSearchPage> {
           // Clear selection button
           Expanded(
             child: OutlinedButton(
-              onPressed: state.isSelecting
-                  ? () => ref.read(wordSearchControllerProvider.notifier).clearSelection()
-                  : null,
+              onPressed: () {
+                ref.read(wordSearchControllerProvider.notifier).clearSelection();
+              },
               style: OutlinedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 16),
+                padding: const EdgeInsets.symmetric(vertical: 12),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(8),
                 ),
               ),
-              child: Text(
-                'Limpar Seleção',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
+              child: Text('Limpar'),
             ),
           ),
           
-          const SizedBox(width: 16),
+          const SizedBox(width: 12),
           
-          // Menu button
-          IconButton(
-            onPressed: () => _showMenu(context),
-            icon: Icon(
-              Icons.more_vert,
-              color: colorScheme.onSurface,
+          // Submit button
+          Expanded(
+            child: FilledButton(
+              onPressed: () {
+                ref.read(wordSearchControllerProvider.notifier).submitSelection();
+              },
+              style: FilledButton.styleFrom(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              child: Text('Verificar'),
             ),
           ),
         ],
@@ -279,43 +238,35 @@ class _WordSearchPageState extends ConsumerState<WordSearchPage> {
     );
   }
 
-  Widget _buildLevelCompletionScreen(BuildContext context, WordSearchState state) {
-    final levelMatch = RegExp(r'wordsearch-level-(\d+)').firstMatch(state.puzzle.id);
-    final currentLevel = levelMatch != null ? int.parse(levelMatch.group(1)!) : 1;
-    final nextLevel = currentLevel + 1;
-    
+  Widget _buildLevelCompletionScreen(BuildContext context, dynamic state) {
     return WordSearchCompletionDialog(
-      currentLevel: currentLevel,
-      nextLevel: nextLevel,
+      currentLevel: state.puzzle.level,
+      nextLevel: state.puzzle.level + 1,
     );
   }
 
-  void _showMenu(BuildContext context) {
-    showModalBottomSheet(
+  void _showPauseMenu(BuildContext context) {
+    final state = ref.read(wordSearchControllerProvider);
+    showDialog(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (context) => Container(
-        padding: const EdgeInsets.all(24),
-        child: Column(
+      builder: (context) => AlertDialog(
+        title: Text('Menu'),
+        content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: const Icon(Icons.refresh),
-              title: const Text('Reiniciar Nível'),
+              leading: Icon(Icons.refresh),
+              title: Text('Reiniciar'),
               onTap: () {
                 Navigator.pop(context);
-                final currentState = ref.read(wordSearchControllerProvider).value;
-                if (currentState != null) {
-                  ref.read(wordSearchControllerProvider.notifier)
-                      .loadLevel(currentState.puzzle.level);
-                }
+                state.whenData((s) {
+                  ref.read(wordSearchControllerProvider.notifier).loadLevel(s.puzzle.level);
+                });
               },
             ),
             ListTile(
-              leading: const Icon(Icons.home),
-              title: const Text('Menu Principal'),
+              leading: Icon(Icons.home),
+              title: Text('Menu Principal'),
               onTap: () {
                 Navigator.pop(context);
                 context.go('/');

@@ -1,257 +1,257 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:verbalis/core/models/word_search_puzzle.dart';
+import 'package:verbalis/core/models/word_search.dart';
+import 'package:verbalis/core/providers/settings_controller.dart';
 import 'package:verbalis/core/usecases/word_search_generator.dart';
 
 final wordSearchControllerProvider = StateNotifierProvider<WordSearchController, AsyncValue<WordSearchState>>((ref) {
-  return WordSearchController();
+  return WordSearchController(ref);
 });
 
 class WordSearchController extends StateNotifier<AsyncValue<WordSearchState>> {
-  WordSearchController() : super(const AsyncValue.loading());
+  final Ref _ref;
+  
+  WordSearchController(this._ref) : super(const AsyncValue.loading()) {
+    _loadCurrentLevel();
+  }
+
+  Future<void> _loadCurrentLevel() async {
+    try {
+      final settings = _ref.read(settingsProvider);
+      final currentLevel = settings.currentLevel;
+      await loadLevel(currentLevel);
+    } catch (e) {
+      state = AsyncValue.error(e, StackTrace.current);
+    }
+  }
 
   Future<void> loadLevel(int level) async {
     state = const AsyncValue.loading();
     
     try {
-      final puzzle = WordSearchGenerator.generatePuzzle(level);
-      final selectedCells = List.generate(
-        puzzle.gridSize,
-        (i) => List.generate(puzzle.gridSize, (j) => false),
-      );
-      
-      final initialState = WordSearchState(
-        puzzle: puzzle,
-        foundWords: [],
-        selectedCells: selectedCells,
-        startRow: -1,
-        startCol: -1,
-        isSelecting: false,
-        errors: 0,
-        isCompleted: false,
-      );
+      final puzzle = WordSearchGenerator.generateLevel(level);
+      final initialState = WordSearchState(puzzle: puzzle);
       
       state = AsyncValue.data(initialState);
-    } catch (e, stackTrace) {
-      state = AsyncValue.error(e, stackTrace);
+    } catch (e) {
+      state = AsyncValue.error(e, StackTrace.current);
     }
   }
 
-  void startSelection(int row, int col) {
-    final current = state.value;
-    if (current == null || current.isCompleted) return;
-
-    final newSelectedCells = current.selectedCells.map((row) => List<bool>.from(row)).toList();
-    newSelectedCells[row][col] = true;
-
-      this.state = AsyncValue.data(current.copyWith(
-        selectedCells: newSelectedCells,
-        startRow: row,
-        startCol: col,
-        isSelecting: true,
-      ));
-  }
-
-  void updateSelection(int row, int col) {
-    final current = state.value;
-    if (current == null || !current.isSelecting || current.isCompleted) return;
-
-    final newSelectedCells = current.selectedCells.map((row) => List<bool>.from(row)).toList();
-    
-    // Clear previous selection
-    for (int i = 0; i < newSelectedCells.length; i++) {
-      for (int j = 0; j < newSelectedCells[i].length; j++) {
-        newSelectedCells[i][j] = false;
-      }
-    }
-    
-    // Select cells from start to current position
-    _selectCellsInLine(
-      newSelectedCells,
-      current.startRow,
-      current.startCol,
-      row,
-      col,
-    );
-
-    this.state = AsyncValue.data(current.copyWith(
-      selectedCells: newSelectedCells,
-    ));
-  }
-
-  void endSelection() {
-    final current = state.value;
-    if (current == null || !current.isSelecting || current.isCompleted) return;
-
-    // Check if selection matches any word
-    final selectedWord = _getSelectedWord(current);
-    if (selectedWord != null) {
-      _checkWordMatch(current, selectedWord);
-    } else {
-      // Clear selection if no valid word
-      final newSelectedCells = current.selectedCells.map((row) => List<bool>.from(row)).toList();
-      for (int i = 0; i < newSelectedCells.length; i++) {
-        for (int j = 0; j < newSelectedCells[i].length; j++) {
-          newSelectedCells[i][j] = false;
+  void selectCell(int row, int col) {
+    state.whenData((currentState) {
+      if (currentState.isCompleted) return;
+      
+      final newSelections = List<WordSearchSelection>.from(currentState.selections);
+      
+      if (newSelections.isEmpty) {
+        // Start new selection
+        newSelections.add(WordSearchSelection(
+          startRow: row,
+          startCol: col,
+          endRow: row,
+          endCol: col,
+        ));
+      } else {
+        final lastSelection = newSelections.last;
+        
+        // Check if this is a valid continuation of the selection
+        if (_isValidSelection(lastSelection, row, col)) {
+          // Update the end position
+          newSelections[newSelections.length - 1] = WordSearchSelection(
+            startRow: lastSelection.startRow,
+            startCol: lastSelection.startCol,
+            endRow: row,
+            endCol: col,
+          );
+        } else {
+          // Start new selection
+          newSelections.add(WordSearchSelection(
+            startRow: row,
+            startCol: col,
+            endRow: row,
+            endCol: col,
+          ));
         }
       }
       
-      state = AsyncValue.data(current.copyWith(
-        selectedCells: newSelectedCells,
-        isSelecting: false,
-        startRow: -1,
-        startCol: -1,
-      ));
-    }
+      state = AsyncValue.data(currentState.copyWith(selections: newSelections));
+    });
   }
 
   void clearSelection() {
-    final current = state.value;
-    if (current == null || current.isCompleted) return;
-
-    final newSelectedCells = current.selectedCells.map((row) => List<bool>.from(row)).toList();
-    for (int i = 0; i < newSelectedCells.length; i++) {
-      for (int j = 0; j < newSelectedCells[i].length; j++) {
-        newSelectedCells[i][j] = false;
-      }
-    }
-
-    state = AsyncValue.data(current.copyWith(
-      selectedCells: newSelectedCells,
-      isSelecting: false,
-      startRow: -1,
-      startCol: -1,
-    ));
+    state.whenData((currentState) {
+      state = AsyncValue.data(currentState.copyWith(selections: []));
+    });
   }
 
-  String? _getSelectedWord(WordSearchState state) {
-    final selectedPositions = <List<int>>[];
-    
-    for (int i = 0; i < state.selectedCells.length; i++) {
-      for (int j = 0; j < state.selectedCells[i].length; j++) {
-        if (state.selectedCells[i][j]) {
-          selectedPositions.add([i, j]);
+  void submitSelection() {
+    state.whenData((currentState) {
+      if (currentState.selections.isEmpty) return;
+      
+      final selection = currentState.selections.last;
+      final selectedWord = _getSelectedWord(currentState.puzzle, selection);
+      
+      if (selectedWord.isEmpty) {
+        clearSelection();
+        return;
+      }
+      
+      // Check if this word matches any of the puzzle words
+      final wordIndex = _findWordIndex(currentState.puzzle.words, selectedWord, selection);
+      
+      if (wordIndex != -1 && !currentState.foundWordIndexes.contains(wordIndex)) {
+        // Word found!
+        final newFoundWords = List<int>.from(currentState.foundWordIndexes)..add(wordIndex);
+        final isCompleted = newFoundWords.length == currentState.puzzle.words.length;
+        
+        state = AsyncValue.data(currentState.copyWith(
+          foundWordIndexes: newFoundWords,
+          selections: [],
+          isCompleted: isCompleted,
+        ));
+        
+        if (isCompleted) {
+          _showLevelCompletion();
+        }
+      } else {
+        // Wrong word
+        clearSelection();
+      }
+    });
+  }
+
+  void useHint() {
+    state.whenData((currentState) {
+      if (currentState.isCompleted) return;
+      
+      // Find a word that hasn't been found yet
+      final unfoundWords = <int>[];
+      for (int i = 0; i < currentState.puzzle.words.length; i++) {
+        if (!currentState.foundWordIndexes.contains(i)) {
+          unfoundWords.add(i);
         }
       }
-    }
-    
-    if (selectedPositions.length < 3) return null;
-    
-    // Sort positions to get the word in correct order
-    selectedPositions.sort((a, b) {
-      if (a[0] != b[0]) return a[0].compareTo(b[0]);
-      return a[1].compareTo(b[1]);
-    });
-    
-    final word = selectedPositions
-        .map((pos) => state.puzzle.grid[pos[0]][pos[1]])
-        .join('');
-    
-    return word;
-  }
-
-  void _checkWordMatch(WordSearchState state, String selectedWord) {
-    final matchingWord = state.puzzle.words.firstWhere(
-      (word) => word.word == selectedWord && !word.isFound,
-      orElse: () => WordSearchWord(
-        word: '',
-        startRow: 0,
-        startCol: 0,
-        endRow: 0,
-        endCol: 0,
-        direction: WordSearchDirection.horizontal,
-      ),
-    );
-    
-    if (matchingWord.word.isNotEmpty) {
-      // Word found!
-      final newFoundWords = List<WordSearchWord>.from(state.foundWords);
-      newFoundWords.add(matchingWord.copyWith(isFound: true));
       
-      final newState = state.copyWith(
-        foundWords: newFoundWords,
-        selectedCells: List.generate(
-          state.puzzle.gridSize,
-          (i) => List.generate(state.puzzle.gridSize, (j) => false),
-        ),
-        isSelecting: false,
-        startRow: -1,
-        startCol: -1,
-      );
-      
-      // Check if puzzle is completed
-      if (newFoundWords.length == state.puzzle.words.length) {
-        _finishPuzzle(newState);
-      } else {
-        state = AsyncValue.data(newState);
+      if (unfoundWords.isNotEmpty) {
+        final randomIndex = unfoundWords[DateTime.now().millisecondsSinceEpoch % unfoundWords.length];
+        final word = currentState.puzzle.words[randomIndex];
+        
+        // Highlight the word temporarily
+        final hintSelection = WordSearchSelection(
+          startRow: word.startRow,
+          startCol: word.startCol,
+          endRow: word.endRow,
+          endCol: word.endCol,
+        );
+        
+        state = AsyncValue.data(currentState.copyWith(
+          selections: [hintSelection],
+          hintsUsed: currentState.hintsUsed + 1,
+        ));
+        
+        // Clear hint after 2 seconds
+        Future.delayed(const Duration(seconds: 2), () {
+          clearSelection();
+        });
       }
-    } else {
-      // Wrong word
-      final newState = state.copyWith(
-        selectedCells: List.generate(
-          state.puzzle.gridSize,
-          (i) => List.generate(state.puzzle.gridSize, (j) => false),
-        ),
-        isSelecting: false,
-        startRow: -1,
-        startCol: -1,
-        errors: state.errors + 1,
-      );
+    });
+  }
+
+  void nextLevel() async {
+    state.whenData((currentState) async {
+      final nextLevel = currentState.puzzle.level + 1;
+      await loadLevel(nextLevel);
       
-      state = AsyncValue.data(newState);
-    }
-  }
-
-  void _selectCellsInLine(
-    List<List<bool>> selectedCells,
-    int startRow,
-    int startCol,
-    int endRow,
-    int endCol,
-  ) {
-    final rowDiff = endRow - startRow;
-    final colDiff = endCol - startCol;
-    
-    // Determine direction
-    int rowStep = 0;
-    int colStep = 0;
-    
-    if (rowDiff != 0) rowStep = rowDiff > 0 ? 1 : -1;
-    if (colDiff != 0) colStep = colDiff > 0 ? 1 : -1;
-    
-    // Select cells in line
-    int currentRow = startRow;
-    int currentCol = startCol;
-    
-    while (currentRow != endRow || currentCol != endCol) {
-      selectedCells[currentRow][currentCol] = true;
-      currentRow += rowStep;
-      currentCol += colStep;
-    }
-    selectedCells[endRow][endCol] = true;
-  }
-
-  void _finishPuzzle(WordSearchState state) {
-    final completedState = state.copyWith(
-      isCompleted: true,
-      showLevelCompletion: true,
-    );
-    
-    this.state = AsyncValue.data(completedState);
+      // Update current level in settings
+      _ref.read(settingsProvider.notifier).setCurrentLevel(nextLevel);
+    });
   }
 
   void hideLevelCompletion() {
-    final current = state.value;
-    if (current != null) {
-      final updated = current.copyWith(showLevelCompletion: false);
-      state = AsyncValue.data(updated);
-    }
+    state.whenData((currentState) {
+      state = AsyncValue.data(currentState.copyWith(showLevelCompletion: false));
+    });
   }
 
-  Future<void> nextLevel() async {
-    final current = state.value;
-    if (current != null) {
-      await loadLevel(current.puzzle.level + 1);
+  void _showLevelCompletion() {
+    state.whenData((currentState) {
+      state = AsyncValue.data(currentState.copyWith(showLevelCompletion: true));
+    });
+  }
+
+  bool _isValidSelection(WordSearchSelection lastSelection, int row, int col) {
+    final lastRow = lastSelection.endRow;
+    final lastCol = lastSelection.endCol;
+    
+    // Check if the new cell is adjacent to the last cell
+    final rowDiff = (row - lastRow).abs();
+    final colDiff = (col - lastCol).abs();
+    
+    return (rowDiff <= 1 && colDiff <= 1) && !(rowDiff == 0 && colDiff == 0);
+  }
+
+  String _getSelectedWord(WordSearch puzzle, WordSearchSelection selection) {
+    final startRow = selection.startRow;
+    final startCol = selection.startCol;
+    final endRow = selection.endRow;
+    final endCol = selection.endCol;
+    
+    // Determine direction
+    final rowDiff = endRow - startRow;
+    final colDiff = endCol - startCol;
+    
+    if (rowDiff == 0 && colDiff != 0) {
+      // Horizontal
+      final word = StringBuffer();
+      final start = colDiff > 0 ? startCol : endCol;
+      final end = colDiff > 0 ? endCol : startCol;
+      
+      for (int col = start; col <= end; col++) {
+        word.write(puzzle.grid[startRow][col]);
+      }
+      return word.toString();
+    } else if (colDiff == 0 && rowDiff != 0) {
+      // Vertical
+      final word = StringBuffer();
+      final start = rowDiff > 0 ? startRow : endRow;
+      final end = rowDiff > 0 ? endRow : startRow;
+      
+      for (int row = start; row <= end; row++) {
+        word.write(puzzle.grid[row][startCol]);
+      }
+      return word.toString();
+    } else if (rowDiff != 0 && colDiff != 0 && rowDiff.abs() == colDiff.abs()) {
+      // Diagonal
+      final word = StringBuffer();
+      final rowStep = rowDiff > 0 ? 1 : -1;
+      final colStep = colDiff > 0 ? 1 : -1;
+      
+      int row = startRow;
+      int col = startCol;
+      
+      while (row != endRow + rowStep && col != endCol + colStep) {
+        word.write(puzzle.grid[row][col]);
+        row += rowStep;
+        col += colStep;
+      }
+      return word.toString();
     }
+    
+    return '';
+  }
+
+  int _findWordIndex(List<WordSearchWord> words, String selectedWord, WordSearchSelection selection) {
+    for (int i = 0; i < words.length; i++) {
+      final word = words[i];
+      if (word.word.toUpperCase() == selectedWord.toUpperCase() &&
+          word.startRow == selection.startRow &&
+          word.startCol == selection.startCol &&
+          word.endRow == selection.endRow &&
+          word.endCol == selection.endCol) {
+        return i;
+      }
+    }
+    return -1;
   }
 }

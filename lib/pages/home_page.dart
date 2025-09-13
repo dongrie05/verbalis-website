@@ -150,14 +150,14 @@ class HomePage extends ConsumerWidget {
                         title: t.word,
                         icon: Icons.text_fields,
                         isSelected: true,
-                        onTap: () => context.go('/daily'),
+                        onTap: () => context.go('/wordsearch'),
                       ),
                     ),
-                    const SizedBox(width: 16),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: _GameModeButton(
                         title: 'Sopa de Letras',
-                        icon: Icons.grid_on,
+                        icon: Icons.grid_view,
                         isSelected: false,
                         onTap: () => context.go('/wordsearch'),
                       ),

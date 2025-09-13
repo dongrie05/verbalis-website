@@ -1,22 +1,22 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-part of 'word_search_puzzle.dart';
+part of 'word_search.dart';
 
 // **************************************************************************
 // TypeAdapterGenerator
 // **************************************************************************
 
-class WordSearchPuzzleAdapter extends TypeAdapter<WordSearchPuzzle> {
+class WordSearchAdapter extends TypeAdapter<WordSearch> {
   @override
   final int typeId = 10;
 
   @override
-  WordSearchPuzzle read(BinaryReader reader) {
+  WordSearch read(BinaryReader reader) {
     final numOfFields = reader.readByte();
     final fields = <int, dynamic>{
       for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
     };
-    return WordSearchPuzzle(
+    return WordSearch(
       id: fields[0] as String,
       level: fields[1] as int,
       gridSize: fields[2] as int,
@@ -30,7 +30,7 @@ class WordSearchPuzzleAdapter extends TypeAdapter<WordSearchPuzzle> {
   }
 
   @override
-  void write(BinaryWriter writer, WordSearchPuzzle obj) {
+  void write(BinaryWriter writer, WordSearch obj) {
     writer
       ..writeByte(7)
       ..writeByte(0)
@@ -55,7 +55,7 @@ class WordSearchPuzzleAdapter extends TypeAdapter<WordSearchPuzzle> {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is WordSearchPuzzleAdapter &&
+      other is WordSearchAdapter &&
           runtimeType == other.runtimeType &&
           typeId == other.typeId;
 }
@@ -123,42 +123,31 @@ class WordSearchStateAdapter extends TypeAdapter<WordSearchState> {
       for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
     };
     return WordSearchState(
-      puzzle: fields[0] as WordSearchPuzzle,
-      foundWords: (fields[1] as List).cast<WordSearchWord>(),
-      selectedCells: (fields[2] as List)
-          .map((dynamic e) => (e as List).cast<bool>())
-          .toList(),
-      startRow: fields[3] as int,
-      startCol: fields[4] as int,
-      isSelecting: fields[5] as bool,
-      errors: fields[6] as int,
-      isCompleted: fields[7] as bool,
-      showLevelCompletion: fields[8] as bool,
+      puzzle: fields[0] as WordSearch,
+      foundWordIndexes: (fields[1] as List).cast<int>(),
+      selections: (fields[2] as List).cast<WordSearchSelection>(),
+      isCompleted: fields[3] as bool,
+      showLevelCompletion: fields[4] as bool,
+      hintsUsed: fields[5] as int,
     );
   }
 
   @override
   void write(BinaryWriter writer, WordSearchState obj) {
     writer
-      ..writeByte(9)
+      ..writeByte(6)
       ..writeByte(0)
       ..write(obj.puzzle)
       ..writeByte(1)
-      ..write(obj.foundWords)
+      ..write(obj.foundWordIndexes)
       ..writeByte(2)
-      ..write(obj.selectedCells)
+      ..write(obj.selections)
       ..writeByte(3)
-      ..write(obj.startRow)
-      ..writeByte(4)
-      ..write(obj.startCol)
-      ..writeByte(5)
-      ..write(obj.isSelecting)
-      ..writeByte(6)
-      ..write(obj.errors)
-      ..writeByte(7)
       ..write(obj.isCompleted)
-      ..writeByte(8)
-      ..write(obj.showLevelCompletion);
+      ..writeByte(4)
+      ..write(obj.showLevelCompletion)
+      ..writeByte(5)
+      ..write(obj.hintsUsed);
   }
 
   @override
@@ -168,6 +157,49 @@ class WordSearchStateAdapter extends TypeAdapter<WordSearchState> {
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is WordSearchStateAdapter &&
+          runtimeType == other.runtimeType &&
+          typeId == other.typeId;
+}
+
+class WordSearchSelectionAdapter extends TypeAdapter<WordSearchSelection> {
+  @override
+  final int typeId = 14;
+
+  @override
+  WordSearchSelection read(BinaryReader reader) {
+    final numOfFields = reader.readByte();
+    final fields = <int, dynamic>{
+      for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
+    };
+    return WordSearchSelection(
+      startRow: fields[0] as int,
+      startCol: fields[1] as int,
+      endRow: fields[2] as int,
+      endCol: fields[3] as int,
+    );
+  }
+
+  @override
+  void write(BinaryWriter writer, WordSearchSelection obj) {
+    writer
+      ..writeByte(4)
+      ..writeByte(0)
+      ..write(obj.startRow)
+      ..writeByte(1)
+      ..write(obj.startCol)
+      ..writeByte(2)
+      ..write(obj.endRow)
+      ..writeByte(3)
+      ..write(obj.endCol);
+  }
+
+  @override
+  int get hashCode => typeId.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is WordSearchSelectionAdapter &&
           runtimeType == other.runtimeType &&
           typeId == other.typeId;
 }
