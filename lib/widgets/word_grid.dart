@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:verbalis/core/models/group.dart';
 import 'package:verbalis/core/providers/puzzle_controller.dart';
-import 'package:verbalis/widgets/word_tile.dart';
 
 class WordGrid extends ConsumerWidget {
   final List<String> words;
@@ -51,9 +50,9 @@ class WordGrid extends ConsumerWidget {
               physics: const NeverScrollableScrollPhysics(),
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 4,
-                mainAxisSpacing: 8,
-                crossAxisSpacing: 8,
-                childAspectRatio: 2.5,
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 12,
+                childAspectRatio: 3.0, // Increased aspect ratio for better word display
               ),
               itemCount: 24, // 6 rows x 4 columns
               itemBuilder: (context, index) {
@@ -96,7 +95,7 @@ class WordGrid extends ConsumerWidget {
       return Container(
         decoration: BoxDecoration(
           color: _getGroupColor(resolvedGroup.color),
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: _getGroupColor(resolvedGroup.color).withValues(alpha: 0.8),
             width: 2,
@@ -110,16 +109,23 @@ class WordGrid extends ConsumerWidget {
               style: theme.textTheme.labelSmall?.copyWith(
                 color: Colors.white,
                 fontWeight: FontWeight.bold,
+                fontSize: 10,
               ),
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
-            const SizedBox(height: 2),
+            const SizedBox(height: 4),
             Text(
               word,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: Colors.white,
                 fontWeight: FontWeight.w600,
+                fontSize: 12,
               ),
               textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ],
         ),
@@ -131,13 +137,17 @@ class WordGrid extends ConsumerWidget {
       data: index,
       feedback: Material(
         elevation: 8,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(12),
         child: Container(
-          width: 80,
-          height: 40,
+          width: 100,
+          height: 50,
           decoration: BoxDecoration(
             color: colorScheme.primary,
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: colorScheme.primary.withValues(alpha: 0.8),
+              width: 2,
+            ),
           ),
           child: Center(
             child: Text(
@@ -145,20 +155,39 @@ class WordGrid extends ConsumerWidget {
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: colorScheme.onPrimary,
                 fontWeight: FontWeight.w600,
+                fontSize: 14,
               ),
               textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
         ),
       ),
       childWhenDragging: Opacity(
-        opacity: 0.5,
-        child: WordTile(
-          word: word,
-          selected: false,
-          onTap: () {},
-          isGrouped: false,
-          isDraggable: false,
+        opacity: 0.3,
+        child: Container(
+          decoration: BoxDecoration(
+            color: colorScheme.surface,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: colorScheme.outline.withValues(alpha: 0.3),
+              width: 1,
+            ),
+          ),
+          child: Center(
+            child: Text(
+              word,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: colorScheme.onSurface.withValues(alpha: 0.5),
+                fontWeight: FontWeight.w500,
+                fontSize: 12,
+              ),
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
         ),
       ),
       child: DragTarget<int>(
@@ -172,12 +201,34 @@ class WordGrid extends ConsumerWidget {
           }
         },
         builder: (context, candidateData, rejectedData) {
-          return WordTile(
-            word: word,
-            selected: false,
-            onTap: () {},
-            isGrouped: false,
-            isDraggable: true,
+          final isHovered = candidateData.isNotEmpty;
+          return AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            decoration: BoxDecoration(
+              color: isHovered 
+                  ? colorScheme.primaryContainer.withValues(alpha: 0.3)
+                  : colorScheme.surface,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: isHovered 
+                    ? colorScheme.primary
+                    : colorScheme.outline.withValues(alpha: 0.3),
+                width: isHovered ? 2 : 1,
+              ),
+            ),
+            child: Center(
+              child: Text(
+                word,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: colorScheme.onSurface,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 12,
+                ),
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
           );
         },
       ),

@@ -47,7 +47,7 @@ class WordTile extends StatelessWidget {
 
     Widget tileWidget = AnimatedContainer(
       duration: const Duration(milliseconds: 150),
-      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
       decoration: BoxDecoration(
         color: tileColor,
         borderRadius: BorderRadius.circular(12),
@@ -63,14 +63,18 @@ class WordTile extends StatelessWidget {
           ),
         ] : null,
       ),
-      child: Text(
-        word,
-        style: TextStyle(
-          fontSize: 14,
-          fontWeight: selected || isGrouped ? FontWeight.w600 : FontWeight.w500,
-          color: textColor,
+      child: Center(
+        child: Text(
+          word,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: selected || isGrouped ? FontWeight.w600 : FontWeight.w500,
+            color: textColor,
+          ),
+          textAlign: TextAlign.center,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
-        textAlign: TextAlign.center,
       ),
     );
 
@@ -87,19 +91,23 @@ class WordTile extends StatelessWidget {
             elevation: 8,
             borderRadius: BorderRadius.circular(12),
             child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
               decoration: BoxDecoration(
                 color: colorScheme.primary,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Text(
-                word,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: colorScheme.onPrimary,
+              child: Center(
+                child: Text(
+                  word,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: colorScheme.onPrimary,
+                  ),
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                textAlign: TextAlign.center,
               ),
             ),
           ),
