@@ -54,19 +54,14 @@ class WordGrid extends ConsumerWidget {
                   children: [
                     // Category label for resolved rows
                     if (isResolvedRow && resolvedGroup != null)
-                      Container(
-                        margin: const EdgeInsets.only(bottom: 8),
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: _getGroupColor(resolvedGroup.color),
-                          borderRadius: BorderRadius.circular(16),
-                        ),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 4),
                         child: Text(
                           resolvedGroup.label,
                           style: theme.textTheme.labelMedium?.copyWith(
-                            color: Colors.white,
+                            color: _getGroupColor(resolvedGroup.color),
                             fontWeight: FontWeight.bold,
-                            fontSize: 12,
+                            fontSize: 14,
                           ),
                         ),
                       ),
@@ -132,12 +127,12 @@ class WordGrid extends ConsumerWidget {
           height: 50,
           decoration: BoxDecoration(
             color: isInResolvedGroup 
-                ? _getGroupColor(resolvedGroup!.color)
+                ? _getGroupColor(resolvedGroup?.color ?? '')
                 : colorScheme.primary,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: isInResolvedGroup 
-                  ? _getGroupColor(resolvedGroup!.color).withValues(alpha: 0.8)
+                  ? _getGroupColor(resolvedGroup?.color ?? '').withValues(alpha: 0.8)
                   : colorScheme.primary.withValues(alpha: 0.8),
               width: 2,
             ),
@@ -199,14 +194,14 @@ class WordGrid extends ConsumerWidget {
             duration: const Duration(milliseconds: 200),
             decoration: BoxDecoration(
               color: isInResolvedGroup
-                  ? _getGroupColor(resolvedGroup!.color)
+                  ? _getGroupColor(resolvedGroup?.color ?? '')
                   : isHovered 
                       ? colorScheme.primaryContainer.withValues(alpha: 0.3)
                       : colorScheme.surface,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
                 color: isInResolvedGroup
-                    ? _getGroupColor(resolvedGroup!.color).withValues(alpha: 0.8)
+                    ? _getGroupColor(resolvedGroup?.color ?? '').withValues(alpha: 0.8)
                     : isHovered 
                         ? colorScheme.primary
                         : colorScheme.outline.withValues(alpha: 0.3),
