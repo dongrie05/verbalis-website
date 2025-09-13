@@ -142,29 +142,15 @@ class HomePage extends ConsumerWidget {
                 
                 const SizedBox(height: 32),
                 
-                // Botões de modo de jogo
-                Row(
-                  children: [
-                    Expanded(
-                      child: _GameModeButton(
-                        title: t.connect,
-                        icon: Icons.link,
-                        isSelected: false,
-                        onTap: () {
-                          // TODO: Implementar modo conectar
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: _GameModeButton(
-                        title: t.word,
-                        icon: Icons.text_fields,
-                        isSelected: true,
-                        onTap: () => context.go('/calendar'),
-                      ),
-                    ),
-                  ],
+                // Botão de modo de jogo
+                SizedBox(
+                  width: double.infinity,
+                  child: _GameModeButton(
+                    title: t.word,
+                    icon: Icons.text_fields,
+                    isSelected: true,
+                    onTap: () => context.go('/calendar'),
+                  ),
                 ),
                 
                 const SizedBox(height: 32),
