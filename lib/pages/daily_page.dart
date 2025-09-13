@@ -22,7 +22,8 @@ class _DailyPageState extends ConsumerState<DailyPage> {
   void initState() {
     super.initState();
     Future.microtask(() {
-      ref.read(puzzleControllerProvider.notifier).loadDaily(DateTime.now());
+      final settings = ref.read(settingsProvider);
+      ref.read(puzzleControllerProvider.notifier).loadLevel(settings.currentLevel);
     });
   }
 
@@ -214,6 +215,8 @@ class _DailyPageState extends ConsumerState<DailyPage> {
             words: state.dragZones[index],
             onWordDropped: (word, zoneIndex) {
               ref.read(puzzleControllerProvider.notifier).addWordToZone(word, zoneIndex);
+              // Check if puzzle is complete after dropping word
+              _checkPuzzleCompletion();
             },
             onWordRemoved: (word) {
               ref.read(puzzleControllerProvider.notifier).removeWordFromZone(word);
@@ -362,6 +365,33 @@ class _DailyPageState extends ConsumerState<DailyPage> {
       default:
         return Colors.grey;
     }
+  }
+
+  void _checkPuzzleCompletion() {
+    final state = ref.read(puzzleControllerProvider);
+    if (state.value != null && state.value!.resolvedGroups.length >= 4) {
+      _incrementLevel();
+    }
+  }
+
+  void _incrementLevel() {
+    // Increment level in settings
+    ref.read(settingsProvider.notifier).incrementLevel();
+    
+    // Show completion message
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Parabéns! Nível completado!'),
+        backgroundColor: Colors.green,
+        duration: const Duration(seconds: 2),
+      ),
+    );
+    
+    // Load next level after a short delay
+    Future.delayed(const Duration(seconds: 2), () {
+      final settings = ref.read(settingsProvider);
+      ref.read(puzzleControllerProvider.notifier).loadLevel(settings.currentLevel);
+    });
   }
 }
 

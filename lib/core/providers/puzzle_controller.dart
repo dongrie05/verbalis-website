@@ -63,6 +63,120 @@ class PuzzleController extends StateNotifier<AsyncValue<PuzzleState>> {
     }
   }
 
+  Future<void> loadLevel(int level) async {
+    state = const AsyncValue.loading();
+    try {
+      // Generate puzzle for specific level
+      final puzzle = await _generateLevelPuzzle(level);
+      final existing = _repo.getProgress(puzzle.id);
+      final initialState = PuzzleState(
+        puzzle: puzzle,
+        selected: existing?.selectedWords ?? const [],
+        groups: puzzle.groups,
+        resolvedGroupIndexes: existing?.groupsResolved ?? const [],
+        hintUsed: existing?.hintUsed ?? false,
+        errors: existing?.errors ?? 0,
+      );
+      state = AsyncValue.data(initialState);
+      if (existing == null) {
+        await _repo.saveProgress(PuzzleProgress(
+          puzzleId: puzzle.id,
+          groupsResolved: const [],
+          errors: 0,
+          hintUsed: false,
+          startTime: DateTime.now(),
+          selectedWords: const [],
+        ));
+      }
+    } catch (e, st) {
+      state = AsyncValue.error(e, st);
+    }
+  }
+
+  Future<Puzzle> _generateLevelPuzzle(int level) async {
+    // Generate puzzle based on level
+    final categories = _getCategoriesForLevel(level);
+    final words = _generateWordsForCategories(categories);
+    
+    return Puzzle(
+      id: 'level-$level-${DateTime.now().millisecondsSinceEpoch}',
+      lang: 'pt-PT',
+      difficulty: _getDifficultyForLevel(level),
+      seed: level * 1000 + DateTime.now().millisecondsSinceEpoch,
+      words: words,
+      groups: categories,
+      hints: _generateHintsForLevel(level),
+      createdAt: DateTime.now().toIso8601String(),
+      version: 1,
+    );
+  }
+
+  List<Group> _getCategoriesForLevel(int level) {
+    // Different categories for different levels
+    final allCategories = [
+      // Level 1-5: Basic categories
+      {'label': 'ANIMAIS', 'items': ['GATO', 'CÃO', 'PÁSSARO', 'PEIXE'], 'color': 'orange'},
+      {'label': 'CORES', 'items': ['VERMELHO', 'AZUL', 'VERDE', 'AMARELO'], 'color': 'green'},
+      {'label': 'FRUTAS', 'items': ['MAÇÃ', 'BANANA', 'LARANJA', 'UVA'], 'color': 'blue'},
+      {'label': 'VEÍCULOS', 'items': ['CARRO', 'AUTOCARRO', 'BICICLETA', 'MOTO'], 'color': 'purple'},
+      
+      // Level 6-10: Intermediate categories
+      {'label': 'PROFISSÕES', 'items': ['MÉDICO', 'PROFESSOR', 'POLÍCIA', 'BOMBEIRO'], 'color': 'red'},
+      {'label': 'ESPORTES', 'items': ['FUTEBOL', 'BASQUETE', 'TÉNIS', 'NATAÇÃO'], 'color': 'yellow'},
+      {'label': 'INSTRUMENTOS', 'items': ['PIANO', 'GUITARRA', 'VIOLINO', 'BATERIA'], 'color': 'pink'},
+      {'label': 'PAÍSES', 'items': ['PORTUGAL', 'ESPANHA', 'FRANÇA', 'ITÁLIA'], 'color': 'teal'},
+      
+      // Level 11+: Advanced categories
+      {'label': 'CIÊNCIAS', 'items': ['QUÍMICA', 'FÍSICA', 'BIOLOGIA', 'MATEMÁTICA'], 'color': 'indigo'},
+      {'label': 'LITERATURA', 'items': ['ROMANCE', 'POESIA', 'TEATRO', 'ENSAIO'], 'color': 'brown'},
+      {'label': 'TECNOLOGIA', 'items': ['COMPUTADOR', 'SMARTPHONE', 'TABLET', 'LAPTOP'], 'color': 'cyan'},
+      {'label': 'COZINHA', 'items': ['FACHA', 'COLHER', 'GARFO', 'PRATO'], 'color': 'amber'},
+    ];
+    
+    // Select 4 categories based on level
+    final startIndex = ((level - 1) * 4) % allCategories.length;
+    final selectedCategories = <Group>[];
+    
+    for (int i = 0; i < 4; i++) {
+      final categoryIndex = (startIndex + i) % allCategories.length;
+      final category = allCategories[categoryIndex];
+      selectedCategories.add(Group(
+        label: category['label'] as String,
+        items: List<String>.from(category['items'] as List),
+        color: category['color'] as String,
+        isResolved: false,
+      ));
+    }
+    
+    return selectedCategories;
+  }
+
+  List<String> _generateWordsForCategories(List<Group> categories) {
+    final words = <String>[];
+    for (final category in categories) {
+      words.addAll(category.items);
+    }
+    words.shuffle(); // Shuffle the words
+    return words;
+  }
+
+  String _getDifficultyForLevel(int level) {
+    if (level <= 5) return 'fácil';
+    if (level <= 10) return 'médio';
+    if (level <= 15) return 'difícil';
+    return 'expert';
+  }
+
+  List<String> _generateHintsForLevel(int level) {
+    final hints = [
+      'Pensa em categorias temáticas',
+      'Agrupa palavras relacionadas',
+      'Procura por semelhanças',
+      'Considera o contexto das palavras',
+    ];
+    return [hints[level % hints.length]];
+  }
+
   void toggleSelection(String word) {
     final current = state.value;
     if (current == null) return;
@@ -143,6 +257,7 @@ class PuzzleController extends StateNotifier<AsyncValue<PuzzleState>> {
     ));
   }
 
+
   Future<void> markHintUsed() async {
     final current = state.value;
     if (current == null || current.hintUsed) return;
@@ -220,6 +335,7 @@ class PuzzleController extends StateNotifier<AsyncValue<PuzzleState>> {
           
           if (newResolved.length >= 4) {
             _finishPuzzle(updated);
+            // Level increment will be handled by the UI
           }
         }
       } else {
