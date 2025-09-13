@@ -78,7 +78,7 @@ class WordGrid extends ConsumerWidget {
                         return Expanded(
                           child: Container(
                             margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                            height: 70, // Increased height for better word visibility and aesthetics
+                            height: 80, // Increased height to prevent word truncation
                             child: _buildWordTile(
                               context,
                               word,
@@ -127,12 +127,12 @@ class WordGrid extends ConsumerWidget {
           height: 50,
           decoration: BoxDecoration(
             color: isInResolvedGroup 
-                ? _getGroupColor(resolvedGroup?.color ?? '')
+                ? _getGroupColor(resolvedGroup!.color)
                 : colorScheme.primary,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: isInResolvedGroup 
-                  ? _getGroupColor(resolvedGroup?.color ?? '').withValues(alpha: 0.8)
+                  ? _getGroupColor(resolvedGroup!.color).withValues(alpha: 0.8)
                   : colorScheme.primary.withValues(alpha: 0.8),
               width: 2,
             ),
@@ -143,7 +143,7 @@ class WordGrid extends ConsumerWidget {
             style: theme.textTheme.bodyMedium?.copyWith(
               color: Colors.white,
               fontWeight: FontWeight.w600,
-              fontSize: 17, // Increased font size for drag feedback
+              fontSize: 15, // Reduced font size for drag feedback
             ),
             textAlign: TextAlign.center,
             maxLines: 1,
@@ -169,7 +169,7 @@ class WordGrid extends ConsumerWidget {
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: colorScheme.onSurface.withValues(alpha: 0.5),
                 fontWeight: FontWeight.w500,
-                fontSize: 15, // Increased font size for dragging state
+                fontSize: 13, // Reduced font size for dragging state
               ),
               textAlign: TextAlign.center,
               maxLines: 1,
@@ -194,14 +194,14 @@ class WordGrid extends ConsumerWidget {
             duration: const Duration(milliseconds: 200),
             decoration: BoxDecoration(
               color: isInResolvedGroup
-                  ? _getGroupColor(resolvedGroup?.color ?? '')
+                  ? _getGroupColor(resolvedGroup!.color)
                   : isHovered 
                       ? colorScheme.primaryContainer.withValues(alpha: 0.3)
                       : colorScheme.surface,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
                 color: isInResolvedGroup
-                    ? _getGroupColor(resolvedGroup?.color ?? '').withValues(alpha: 0.8)
+                    ? _getGroupColor(resolvedGroup!.color).withValues(alpha: 0.8)
                     : isHovered 
                         ? colorScheme.primary
                         : colorScheme.outline.withValues(alpha: 0.3),
@@ -216,7 +216,7 @@ class WordGrid extends ConsumerWidget {
                     ? Colors.white
                     : colorScheme.onSurface,
                 fontWeight: FontWeight.w600,
-                fontSize: 15, // Increased font size for better readability
+                fontSize: 13, // Reduced font size to prevent truncation
               ),
               textAlign: TextAlign.center,
               maxLines: 1,
