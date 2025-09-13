@@ -11,6 +11,7 @@ import 'package:verbalis/pages/daily_page.dart';
 import 'package:verbalis/pages/history_page.dart';
 import 'package:verbalis/pages/home_page.dart';
 import 'package:verbalis/pages/settings_page.dart';
+import 'package:verbalis/pages/word_search_page.dart';
 
 void main() {
   runApp(const ProviderScope(child: MyApp()));
@@ -29,6 +30,7 @@ class MyApp extends ConsumerWidget {
                 GoRoute(path: '/', builder: (c, s) => const HomePage()),
                 GoRoute(path: '/calendar', builder: (c, s) => const CalendarPage()),
                 GoRoute(path: '/daily', builder: (c, s) => const DailyPage()),
+                GoRoute(path: '/wordsearch', builder: (c, s) => const WordSearchPage()),
                 GoRoute(path: '/history', builder: (c, s) => const HistoryPage()),
                 GoRoute(path: '/settings', builder: (c, s) => const SettingsPage()),
               ],
