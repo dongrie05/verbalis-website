@@ -6,7 +6,6 @@ import 'package:verbalis/core/models/puzzle_state.dart';
 import 'package:verbalis/core/providers/puzzle_controller.dart';
 import 'package:verbalis/core/providers/settings_controller.dart';
 import 'package:verbalis/l10n/app_localizations.dart';
-import 'package:verbalis/widgets/category_group.dart';
 import 'package:verbalis/widgets/word_grid.dart';
 
 class DailyPage extends ConsumerStatefulWidget {
@@ -57,12 +56,7 @@ class _DailyPageState extends ConsumerState<DailyPage> {
                 // Instruções
                 _buildInstructions(context, t),
                 
-                        // Categorias resolvidas
-                        if (s.resolvedGroups.isNotEmpty) ...[
-                          _buildResolvedGroups(context, s),
-                        ],
-                        
-                        // Word grid for drag and drop
+                // Word grid for drag and drop
                         Expanded(
                           child: WordGrid(
                             words: s.wordGrid,
@@ -172,18 +166,6 @@ class _DailyPageState extends ConsumerState<DailyPage> {
     );
   }
 
-  Widget _buildResolvedGroups(BuildContext context, PuzzleState state) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        children: state.resolvedGroups.map((group) => CategoryGroup(
-          categoryName: group.label,
-          words: group.items,
-          color: _getGroupColor(group.color),
-        )).toList(),
-      ),
-    );
-  }
 
 
 
@@ -240,28 +222,6 @@ class _DailyPageState extends ConsumerState<DailyPage> {
   }
 
 
-  Color _getGroupColor(String colorName) {
-    switch (colorName.toLowerCase()) {
-      case 'orange':
-        return Colors.orange;
-      case 'green':
-        return Colors.green;
-      case 'blue':
-        return Colors.blue;
-      case 'purple':
-        return Colors.purple;
-      case 'red':
-        return Colors.red;
-      case 'yellow':
-        return Colors.yellow;
-      case 'pink':
-        return Colors.pink;
-      case 'teal':
-        return Colors.teal;
-      default:
-        return Colors.grey;
-    }
-  }
 
 
 }
