@@ -16,6 +16,7 @@ class DailyPage extends ConsumerStatefulWidget {
 }
 
 class _DailyPageState extends ConsumerState<DailyPage> {
+
   @override
   void initState() {
     super.initState();
@@ -50,20 +51,20 @@ class _DailyPageState extends ConsumerState<DailyPage> {
             error: (e, _) => Center(child: Text('Erro: $e')),
             data: (s) => Column(
               children: [
-                // Header com progresso e menu
+                // Header com progresso, dicas e menu
                 _buildHeader(context, t, s),
                 
                 // Word grid for drag and drop
-                        Expanded(
-                          child: WordGrid(
-                            words: s.wordGrid,
-                            resolvedGroupIndexes: s.resolvedGroupIndexes,
-                            groups: s.groups,
-                          ),
-                        ),
-                        
-                        // Botões de ação
-                        _buildActionButtons(context, s, t),
+                Expanded(
+                  child: WordGrid(
+                    words: s.wordGrid,
+                    resolvedGroupIndexes: s.resolvedGroupIndexes,
+                    groups: s.groups,
+                  ),
+                ),
+                
+                // Ad banner space
+                _buildAdBanner(context),
               ],
             ),
           ),
@@ -129,9 +130,30 @@ class _DailyPageState extends ConsumerState<DailyPage> {
           
           const Spacer(),
           
+          // Hint button
+          IconButton(
+            onPressed: state.puzzle.hints.isNotEmpty ? () {
+              final hint = state.puzzle.hints.first;
+              ref.read(puzzleControllerProvider.notifier).markHintUsed();
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('${t.hint}: $hint')),
+              );
+            } : null,
+            icon: Icon(
+              Icons.lightbulb_outline,
+              color: colorScheme.onSurface,
+            ),
+            style: IconButton.styleFrom(
+              backgroundColor: colorScheme.surface.withValues(alpha: 0.8),
+              shape: const CircleBorder(),
+            ),
+          ),
+          
+          const SizedBox(width: 8),
+          
           // Menu button
           IconButton(
-            onPressed: () => context.go('/'),
+            onPressed: () => _showPauseMenu(context),
             icon: Icon(
               Icons.more_horiz,
               color: colorScheme.onSurface,
@@ -150,30 +172,186 @@ class _DailyPageState extends ConsumerState<DailyPage> {
 
 
 
-  Widget _buildActionButtons(BuildContext context, PuzzleState state, AppLocalizations t) {
+  void _showPauseMenu(BuildContext context) {
+    showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (context) => _buildPauseMenu(context),
+    );
+  }
+
+  Widget _buildPauseMenu(BuildContext context) {
     final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final settings = ref.watch(settingsProvider);
+    final settingsNotifier = ref.read(settingsProvider.notifier);
     
-    return Container(
-      padding: const EdgeInsets.all(16),
-      child: Center(
-        child: SizedBox(
-          width: double.infinity,
-          child: OutlinedButton.icon(
-            onPressed: state.puzzle.hints.isNotEmpty ? () {
-              final hint = state.puzzle.hints.first;
-              ref.read(puzzleControllerProvider.notifier).markHintUsed();
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('${t.hint}: $hint')),
-              );
-            } : null,
-            icon: const Icon(Icons.lightbulb_outline),
-            label: Text(t.hint),
-            style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 18),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      child: Container(
+        width: 320,
+        decoration: BoxDecoration(
+          color: Colors.amber[50],
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Header with orange banner
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: Colors.orange,
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(20),
+                  topRight: Radius.circular(20),
+                ),
+              ),
+              child: Row(
+                children: [
+                  Text(
+                    'Pause',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const Spacer(),
+                  IconButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: Icon(
+                      Icons.close,
+                      color: Colors.white,
+                    ),
+                    style: IconButton.styleFrom(
+                      backgroundColor: Colors.teal,
+                      shape: const CircleBorder(),
+                    ),
+                  ),
+                ],
               ),
             ),
+            
+            // Settings controls
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                children: [
+                  // Music control
+                  Row(
+                    children: [
+                      Icon(Icons.music_note, color: colorScheme.primary),
+                      const SizedBox(width: 12),
+                      Text('Music'),
+                      const Spacer(),
+                      SizedBox(
+                        width: 100,
+                        child: Slider(
+                          value: settings.musicVolume,
+                          onChanged: (value) => settingsNotifier.setMusicVolume(value),
+                          activeColor: colorScheme.primary,
+                        ),
+                      ),
+                    ],
+                  ),
+                  
+                  const SizedBox(height: 16),
+                  
+                  // Sound control
+                  Row(
+                    children: [
+                      Icon(Icons.volume_up, color: colorScheme.primary),
+                      const SizedBox(width: 12),
+                      Text('Sound'),
+                      const Spacer(),
+                      SizedBox(
+                        width: 100,
+                        child: Slider(
+                          value: settings.soundVolume,
+                          onChanged: (value) => settingsNotifier.setSoundVolume(value),
+                          activeColor: colorScheme.primary,
+                        ),
+                      ),
+                    ],
+                  ),
+                  
+                  const SizedBox(height: 24),
+                  
+                  // Action buttons
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: () {
+                            Navigator.of(context).pop();
+                            // Restart level logic here
+                            ref.read(puzzleControllerProvider.notifier).loadLevel(settings.currentLevel);
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.teal,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: Text('RESTART'),
+                        ),
+                      ),
+                      
+                      const SizedBox(width: 12),
+                      
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: () {
+                            Navigator.of(context).pop();
+                            context.go('/');
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.teal,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: Text('MAIN MENU'),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAdBanner(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    
+    return Container(
+      width: double.infinity,
+      height: 60,
+      margin: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: colorScheme.surface.withValues(alpha: 0.5),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: colorScheme.outline.withValues(alpha: 0.3),
+        ),
+      ),
+      child: Center(
+        child: Text(
+          'Ad Banner Space',
+          style: TextStyle(
+            color: colorScheme.onSurface.withValues(alpha: 0.6),
+            fontSize: 14,
           ),
         ),
       ),
