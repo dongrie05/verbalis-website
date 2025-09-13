@@ -53,9 +53,6 @@ class _DailyPageState extends ConsumerState<DailyPage> {
                 // Header com progresso e menu
                 _buildHeader(context, t, s),
                 
-                // Instruções
-                _buildInstructions(context, t),
-                
                 // Word grid for drag and drop
                         Expanded(
                           child: WordGrid(
@@ -149,22 +146,6 @@ class _DailyPageState extends ConsumerState<DailyPage> {
     );
   }
 
-  Widget _buildInstructions(BuildContext context, AppLocalizations t) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Text(
-        'Arraste as palavras para as linhas abaixo. Quando 4 palavras da mesma categoria estiverem alinhadas, elas serão bloqueadas automaticamente.',
-        style: theme.textTheme.bodyLarge?.copyWith(
-          color: colorScheme.onSurface,
-          fontWeight: FontWeight.w500,
-        ),
-        textAlign: TextAlign.center,
-      ),
-    );
-  }
 
 
 
