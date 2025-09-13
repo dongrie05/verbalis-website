@@ -50,32 +50,26 @@ class _DailyPageState extends ConsumerState<DailyPage> {
           child: state.when(
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (e, _) => Center(child: Text('Erro: $e')),
-            data: (s) => Stack(
-              children: [
-                Column(
-                  children: [
-                    // Header com progresso, dicas e menu
-                    _buildHeader(context, t, s),
-                    
-                    // Word grid for drag and drop
-                    Expanded(
-                      child: WordGrid(
-                        words: s.wordGrid,
-                        resolvedGroupIndexes: s.resolvedGroupIndexes,
-                        groups: s.groups,
+            data: (s) => s.showLevelCompletion
+                ? _buildLevelCompletionScreen(context, s)
+                : Column(
+                    children: [
+                      // Header com progresso, dicas e menu
+                      _buildHeader(context, t, s),
+                      
+                      // Word grid for drag and drop
+                      Expanded(
+                        child: WordGrid(
+                          words: s.wordGrid,
+                          resolvedGroupIndexes: s.resolvedGroupIndexes,
+                          groups: s.groups,
+                        ),
                       ),
-                    ),
-                    
-                    // Ad banner space
-                    _buildAdBanner(context),
-                  ],
-                ),
-                
-                // Level completion dialog
-                if (s.showLevelCompletion)
-                  _buildLevelCompletionOverlay(context, s),
-              ],
-            ),
+                      
+                      // Ad banner space
+                      _buildAdBanner(context),
+                    ],
+                  ),
           ),
         ),
       ),
@@ -367,20 +361,15 @@ class _DailyPageState extends ConsumerState<DailyPage> {
     );
   }
 
-  Widget _buildLevelCompletionOverlay(BuildContext context, PuzzleState state) {
+  Widget _buildLevelCompletionScreen(BuildContext context, PuzzleState state) {
     // Extract current level from puzzle ID
     final levelMatch = RegExp(r'level-(\d+)').firstMatch(state.puzzle.id);
     final currentLevel = levelMatch != null ? int.parse(levelMatch.group(1)!) : 1;
     final nextLevel = currentLevel + 1;
     
-    return Container(
-      color: Colors.black.withValues(alpha: 0.5),
-      child: Center(
-        child: LevelCompletionDialog(
-          currentLevel: currentLevel,
-          nextLevel: nextLevel,
-        ),
-      ),
+    return LevelCompletionDialog(
+      currentLevel: currentLevel,
+      nextLevel: nextLevel,
     );
   }
 

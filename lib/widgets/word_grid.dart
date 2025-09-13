@@ -123,16 +123,16 @@ class WordGrid extends ConsumerWidget {
         elevation: 8,
         borderRadius: BorderRadius.circular(12),
           child: Container(
-            width: 120,
+            width: 140,
             height: 50,
           decoration: BoxDecoration(
             color: isInResolvedGroup 
-                ? _getGroupColor(resolvedGroup!.color)
+                ? _getGroupColor(resolvedGroup?.color ?? '')
                 : colorScheme.primary,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
               color: isInResolvedGroup 
-                  ? _getGroupColor(resolvedGroup!.color).withValues(alpha: 0.8)
+                  ? _getGroupColor(resolvedGroup?.color ?? '').withValues(alpha: 0.8)
                   : colorScheme.primary.withValues(alpha: 0.8),
               width: 2,
             ),
@@ -194,14 +194,14 @@ class WordGrid extends ConsumerWidget {
             duration: const Duration(milliseconds: 200),
             decoration: BoxDecoration(
               color: isInResolvedGroup
-                  ? _getGroupColor(resolvedGroup!.color)
+                  ? _getGroupColor(resolvedGroup?.color ?? '')
                   : isHovered 
                       ? colorScheme.primaryContainer.withValues(alpha: 0.3)
                       : colorScheme.surface,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
                 color: isInResolvedGroup
-                    ? _getGroupColor(resolvedGroup!.color).withValues(alpha: 0.8)
+                    ? _getGroupColor(resolvedGroup?.color ?? '').withValues(alpha: 0.8)
                     : isHovered 
                         ? colorScheme.primary
                         : colorScheme.outline.withValues(alpha: 0.3),
