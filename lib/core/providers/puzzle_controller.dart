@@ -254,6 +254,10 @@ class PuzzleController extends StateNotifier<AsyncValue<PuzzleState>> {
   }
 
   void _checkForCompletedRows(PuzzleState state) {
+    final newResolved = List<int>.from(state.resolvedGroupIndexes);
+    final updatedGroups = List<Group>.from(state.groups);
+    bool hasChanges = false;
+    
     // Check each row for 4 words that form a valid group
     for (int row = 0; row < 6; row++) {
       final rowWords = <String>[];
@@ -265,10 +269,10 @@ class PuzzleController extends StateNotifier<AsyncValue<PuzzleState>> {
       }
       
       if (rowWords.length == 4) {
-        // Check against all groups to find a match
+        // Check against all unresolved groups to find a match
         for (int groupIndex = 0; groupIndex < state.groups.length; groupIndex++) {
-          final group = state.groups[groupIndex];
-          if (!state.resolvedGroupIndexes.contains(groupIndex)) {
+          if (!newResolved.contains(groupIndex)) {
+            final group = state.groups[groupIndex];
             // Check if all words in the row match this group
             final groupItems = group.items.toSet();
             final rowWordsSet = rowWords.toSet();
@@ -276,32 +280,33 @@ class PuzzleController extends StateNotifier<AsyncValue<PuzzleState>> {
             if (groupItems.length == rowWordsSet.length && 
                 groupItems.every((item) => rowWordsSet.contains(item))) {
               // Mark group as resolved
-              final newResolved = List<int>.from(state.resolvedGroupIndexes);
               newResolved.add(groupIndex);
-              
-              final updatedGroups = List<Group>.from(state.groups);
               updatedGroups[groupIndex] = Group(
                 label: updatedGroups[groupIndex].label,
                 items: updatedGroups[groupIndex].items,
                 color: updatedGroups[groupIndex].color,
                 isResolved: true,
               );
-              
-              final updated = state.copyWith(
-                resolvedGroupIndexes: newResolved,
-                groups: updatedGroups,
-              );
-              
-              this.state = AsyncValue.data(updated);
-              _persistProgress(updated);
-              
-              if (newResolved.length >= 4) {
-                _finishPuzzle(updated);
-              }
-              return; // Exit after processing one completed row
+              hasChanges = true;
+              break; // Found a match for this row, move to next row
             }
           }
         }
+      }
+    }
+    
+    // Update state if any groups were resolved
+    if (hasChanges) {
+      final updated = state.copyWith(
+        resolvedGroupIndexes: newResolved,
+        groups: updatedGroups,
+      );
+      
+      this.state = AsyncValue.data(updated);
+      _persistProgress(updated);
+      
+      if (newResolved.length >= 4) {
+        _finishPuzzle(updated);
       }
     }
   }
