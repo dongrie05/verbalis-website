@@ -152,52 +152,30 @@ class _DailyPageState extends ConsumerState<DailyPage> {
 
   Widget _buildActionButtons(BuildContext context, PuzzleState state, AppLocalizations t) {
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
     
     return Container(
       padding: const EdgeInsets.all(16),
-      child: Row(
-        children: [
-          // Hint button
-          Expanded(
-            child: OutlinedButton.icon(
-              onPressed: state.puzzle.hints.isNotEmpty ? () {
-                final hint = state.puzzle.hints.first;
-                ref.read(puzzleControllerProvider.notifier).markHintUsed();
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('${t.hint}: $hint')),
-                );
-              } : null,
-              icon: const Icon(Icons.lightbulb_outline),
-              label: Text(t.hint),
-              style: OutlinedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-            ),
-          ),
-          
-          const SizedBox(width: 12),
-          
-          // Share button
-          IconButton(
-            onPressed: () async {
-              final share = ref.read(shareServiceProvider);
-              await ref.read(puzzleControllerProvider.notifier).shareResult(share);
-            },
-            icon: const Icon(Icons.share),
-            style: IconButton.styleFrom(
-              backgroundColor: colorScheme.surface,
-              foregroundColor: colorScheme.onSurface,
-              padding: const EdgeInsets.all(16),
+      child: Center(
+        child: SizedBox(
+          width: double.infinity,
+          child: OutlinedButton.icon(
+            onPressed: state.puzzle.hints.isNotEmpty ? () {
+              final hint = state.puzzle.hints.first;
+              ref.read(puzzleControllerProvider.notifier).markHintUsed();
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('${t.hint}: $hint')),
+              );
+            } : null,
+            icon: const Icon(Icons.lightbulb_outline),
+            label: Text(t.hint),
+            style: OutlinedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(vertical: 18),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
             ),
           ),
-        ],
+        ),
       ),
     );
   }
