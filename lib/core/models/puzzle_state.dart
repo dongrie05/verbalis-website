@@ -9,6 +9,7 @@ class PuzzleState {
   final bool hintUsed;
   final int errors;
   final List<List<String>> dragZones;
+  final List<String> wordGrid; // Grid of words that can be reordered
 
   const PuzzleState({
     required this.puzzle,
@@ -18,6 +19,7 @@ class PuzzleState {
     required this.hintUsed,
     required this.errors,
     this.dragZones = const [[], [], [], []],
+    required this.wordGrid,
   });
 
   List<Group> get resolvedGroups {
@@ -31,6 +33,7 @@ class PuzzleState {
     bool? hintUsed,
     int? errors,
     List<List<String>>? dragZones,
+    List<String>? wordGrid,
   }) {
     return PuzzleState(
       puzzle: puzzle,
@@ -41,6 +44,7 @@ class PuzzleState {
       hintUsed: hintUsed ?? this.hintUsed,
       errors: errors ?? this.errors,
       dragZones: dragZones ?? this.dragZones,
+      wordGrid: wordGrid ?? this.wordGrid,
     );
   }
 }

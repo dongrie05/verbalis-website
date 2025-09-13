@@ -46,6 +46,7 @@ class PuzzleController extends StateNotifier<AsyncValue<PuzzleState>> {
         resolvedGroupIndexes: existing?.groupsResolved ?? const [],
         hintUsed: existing?.hintUsed ?? false,
         errors: existing?.errors ?? 0,
+        wordGrid: List<String>.from(puzzle.words)..shuffle(),
       );
       state = AsyncValue.data(initialState);
       if (existing == null) {
@@ -76,6 +77,7 @@ class PuzzleController extends StateNotifier<AsyncValue<PuzzleState>> {
         resolvedGroupIndexes: existing?.groupsResolved ?? const [],
         hintUsed: existing?.hintUsed ?? false,
         errors: existing?.errors ?? 0,
+        wordGrid: List<String>.from(puzzle.words)..shuffle(),
       );
       state = AsyncValue.data(initialState);
       if (existing == null) {
@@ -229,6 +231,72 @@ class PuzzleController extends StateNotifier<AsyncValue<PuzzleState>> {
     final resolved = current.resolvedGroupIndexes.length;
     final msg = 'Verbalis $id — $resolved/4 grupos resolvidos';
     await share.shareText(msg);
+  }
+
+  void swapWordsInGrid(int fromIndex, int toIndex) {
+    final current = state.value;
+    if (current == null) return;
+    
+    final newGrid = List<String>.from(current.wordGrid);
+    if (fromIndex >= 0 && fromIndex < newGrid.length && 
+        toIndex >= 0 && toIndex < newGrid.length) {
+      final temp = newGrid[fromIndex];
+      newGrid[fromIndex] = newGrid[toIndex];
+      newGrid[toIndex] = temp;
+      
+      final updated = current.copyWith(wordGrid: newGrid);
+      state = AsyncValue.data(updated);
+      _persistProgress(updated);
+      
+      // Check for completed rows after swap
+      _checkForCompletedRows(updated);
+    }
+  }
+
+  void _checkForCompletedRows(PuzzleState state) {
+    // Check each row for 4 words that form a valid group
+    for (int row = 0; row < 6; row++) {
+      final rowWords = <String>[];
+      for (int col = 0; col < 4; col++) {
+        final index = row * 4 + col;
+        if (index < state.wordGrid.length) {
+          rowWords.add(state.wordGrid[index]);
+        }
+      }
+      
+      if (rowWords.length == 4) {
+        final result = checkGuess(rowWords, state);
+        if (result.status == CheckStatus.correct && result.correctGroupIndex != null) {
+          final groupIndex = result.correctGroupIndex!;
+          if (!state.resolvedGroupIndexes.contains(groupIndex)) {
+            // Mark group as resolved
+            final newResolved = List<int>.from(state.resolvedGroupIndexes);
+            newResolved.add(groupIndex);
+            
+            final updatedGroups = List<Group>.from(state.groups);
+            updatedGroups[groupIndex] = Group(
+              label: updatedGroups[groupIndex].label,
+              items: updatedGroups[groupIndex].items,
+              color: updatedGroups[groupIndex].color,
+              isResolved: true,
+            );
+            
+            final updated = state.copyWith(
+              resolvedGroupIndexes: newResolved,
+              groups: updatedGroups,
+            );
+            
+            this.state = AsyncValue.data(updated);
+            _persistProgress(updated);
+            
+            if (newResolved.length >= 4) {
+              _finishPuzzle(updated);
+            }
+            break; // Only process one completed row at a time
+          }
+        }
+      }
+    }
   }
 
   Future<void> _persistProgress(PuzzleState s) async {

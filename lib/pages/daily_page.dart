@@ -7,8 +7,7 @@ import 'package:verbalis/core/providers/puzzle_controller.dart';
 import 'package:verbalis/core/providers/settings_controller.dart';
 import 'package:verbalis/l10n/app_localizations.dart';
 import 'package:verbalis/widgets/category_group.dart';
-import 'package:verbalis/widgets/drop_zone.dart';
-import 'package:verbalis/widgets/word_tile.dart';
+import 'package:verbalis/widgets/word_grid.dart';
 
 class DailyPage extends ConsumerStatefulWidget {
   const DailyPage({super.key});
@@ -63,12 +62,13 @@ class _DailyPageState extends ConsumerState<DailyPage> {
                           _buildResolvedGroups(context, s),
                         ],
                         
-                        // Zonas de drop
-                        _buildDropZones(context, s, t),
-                        
-                        // Grid de palavras
+                        // Word grid for drag and drop
                         Expanded(
-                          child: _buildWordGrid(context, s, t),
+                          child: WordGrid(
+                            words: s.wordGrid,
+                            resolvedGroupIndexes: s.resolvedGroupIndexes,
+                            groups: s.groups,
+                          ),
                         ),
                         
                         // Botões de ação
@@ -185,97 +185,7 @@ class _DailyPageState extends ConsumerState<DailyPage> {
     );
   }
 
-  Widget _buildDropZones(BuildContext context, PuzzleState state, AppLocalizations t) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    
-    return Container(
-      margin: const EdgeInsets.all(16),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: colorScheme.surface.withValues(alpha: 0.9),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: colorScheme.outline.withValues(alpha: 0.3),
-        ),
-      ),
-      child: Column(
-        children: [
-          Text(
-            'Arraste 4 palavras para cada linha',
-            style: theme.textTheme.titleMedium?.copyWith(
-              color: colorScheme.onSurface,
-              fontWeight: FontWeight.w600,
-            ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 16),
-          ...List.generate(4, (index) => DropZone(
-            index: index,
-            words: state.dragZones[index],
-            onWordDropped: (word, zoneIndex) {
-              ref.read(puzzleControllerProvider.notifier).addWordToZone(word, zoneIndex);
-              // Check if puzzle is complete after dropping word
-              _checkPuzzleCompletion();
-            },
-            onWordRemoved: (word) {
-              ref.read(puzzleControllerProvider.notifier).removeWordFromZone(word);
-            },
-            color: _getZoneColor(index),
-          )),
-        ],
-      ),
-    );
-  }
 
-  Widget _buildWordGrid(BuildContext context, PuzzleState state, AppLocalizations t) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    
-    // Filtrar palavras que não estão em grupos resolvidos nem nas zonas de drop
-    final resolvedWords = state.resolvedGroups.expand((group) => group.items).toSet();
-    final droppedWords = state.dragZones.expand((zone) => zone).toSet();
-    final availableWords = state.puzzle.words.where((word) => 
-      !resolvedWords.contains(word) && !droppedWords.contains(word)
-    ).toList();
-    
-    return Container(
-      margin: const EdgeInsets.all(16),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: colorScheme.surface.withValues(alpha: 0.9),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: colorScheme.outline.withValues(alpha: 0.3),
-        ),
-      ),
-      child: GridView.builder(
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 4,
-          crossAxisSpacing: 8,
-          mainAxisSpacing: 8,
-          childAspectRatio: 2.5,
-        ),
-        itemCount: availableWords.length,
-        itemBuilder: (context, index) {
-          final word = availableWords[index];
-          
-          return WordTile(
-                    word: word,
-                    selected: false,
-                    onTap: () {},
-                    isDraggable: true,
-                    onDragStarted: () {
-                      // Opcional: adicionar feedback visual
-                    },
-                    onDragEnd: () {
-                      // Opcional: adicionar feedback visual
-                    },
-                  );
-        },
-      ),
-    );
-  }
 
   Widget _buildActionButtons(BuildContext context, PuzzleState state, AppLocalizations t) {
     final theme = Theme.of(context);
@@ -329,20 +239,6 @@ class _DailyPageState extends ConsumerState<DailyPage> {
     );
   }
 
-  Color _getZoneColor(int index) {
-    switch (index) {
-      case 0:
-        return Colors.orange;
-      case 1:
-        return Colors.green;
-      case 2:
-        return Colors.blue;
-      case 3:
-        return Colors.purple;
-      default:
-        return Colors.grey;
-    }
-  }
 
   Color _getGroupColor(String colorName) {
     switch (colorName.toLowerCase()) {
@@ -367,32 +263,7 @@ class _DailyPageState extends ConsumerState<DailyPage> {
     }
   }
 
-  void _checkPuzzleCompletion() {
-    final state = ref.read(puzzleControllerProvider);
-    if (state.value != null && state.value!.resolvedGroups.length >= 4) {
-      _incrementLevel();
-    }
-  }
 
-  void _incrementLevel() {
-    // Increment level in settings
-    ref.read(settingsProvider.notifier).incrementLevel();
-    
-    // Show completion message
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Parabéns! Nível completado!'),
-        backgroundColor: Colors.green,
-        duration: const Duration(seconds: 2),
-      ),
-    );
-    
-    // Load next level after a short delay
-    Future.delayed(const Duration(seconds: 2), () {
-      final settings = ref.read(settingsProvider);
-      ref.read(puzzleControllerProvider.notifier).loadLevel(settings.currentLevel);
-    });
-  }
 }
 
 

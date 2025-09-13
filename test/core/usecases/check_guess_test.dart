@@ -29,6 +29,7 @@ void main() {
       resolvedGroupIndexes: const [],
       hintUsed: false,
       errors: 0,
+      wordGrid: puzzle.words,
     );
   }
 
