@@ -158,7 +158,7 @@ class _WordSearchPageState extends ConsumerState<WordSearchPage> {
           Wrap(
             spacing: 8,
             runSpacing: 8,
-            children: state.puzzle.words.asMap().entries.map((entry) {
+            children: state.puzzle.words.asMap().entries.map<Widget>((entry) {
               final index = entry.key;
               final word = entry.value;
               final isFound = state.foundWordIndexes.contains(index);
