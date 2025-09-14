@@ -10,6 +10,7 @@ import 'package:verbalis/core/providers/settings_controller.dart';
 import 'package:verbalis/core/repositories/puzzle_repository.dart';
 import 'package:verbalis/core/services/share_service.dart';
 import 'package:verbalis/core/usecases/check_guess.dart';
+import 'package:verbalis/core/utils/diacritics.dart';
 
 final hiveInitProvider = FutureProvider<void>((ref) async {
   await Hive.initFlutter();
@@ -278,9 +279,9 @@ class PuzzleController extends StateNotifier<AsyncValue<PuzzleState>> {
         for (int groupIndex = 0; groupIndex < state.groups.length; groupIndex++) {
           if (!newResolved.contains(groupIndex)) {
             final group = state.groups[groupIndex];
-            // Check if all words in the row match this group
-            final groupItems = group.items.toSet();
-            final rowWordsSet = rowWords.toSet();
+            // Check if all words in the row match this group (using normalization)
+            final groupItems = group.items.map(normalize).toSet();
+            final rowWordsSet = rowWords.map(normalize).toSet();
             
             if (groupItems.length == rowWordsSet.length && 
                 groupItems.every((item) => rowWordsSet.contains(item))) {

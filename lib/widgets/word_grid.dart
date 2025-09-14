@@ -297,6 +297,7 @@ class WordGrid extends ConsumerWidget {
     return false;
   }
 
+
   Group? _getResolvedGroupForRow(int row) {
     if (row >= 6) return null;
     
