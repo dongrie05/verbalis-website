@@ -264,6 +264,8 @@ class PuzzleController extends StateNotifier<AsyncValue<PuzzleState>> {
     final updatedGroups = List<Group>.from(state.groups);
     bool hasChanges = false;
     
+    print('DEBUG: _checkForCompletedRows called with ${state.resolvedGroupIndexes.length} resolved groups');
+    
     // Check each row for 4 words that form a valid group
     for (int row = 0; row < 6; row++) {
       final rowWords = <String>[];
@@ -274,6 +276,8 @@ class PuzzleController extends StateNotifier<AsyncValue<PuzzleState>> {
         }
       }
       
+      print('DEBUG: Row $row words: $rowWords');
+      
       if (rowWords.length == 4) {
         // Check against all unresolved groups to find a match
         for (int groupIndex = 0; groupIndex < state.groups.length; groupIndex++) {
@@ -283,9 +287,15 @@ class PuzzleController extends StateNotifier<AsyncValue<PuzzleState>> {
             final groupItems = group.items.map(normalize).toSet();
             final rowWordsSet = rowWords.map(normalize).toSet();
             
+            print('DEBUG: Checking row $row against group $groupIndex: ${group.label}');
+            print('DEBUG: Group items: ${group.items} -> ${groupItems}');
+            print('DEBUG: Row words: $rowWords -> $rowWordsSet');
+            print('DEBUG: Match: ${groupItems.length == rowWordsSet.length && groupItems.every((item) => rowWordsSet.contains(item))}');
+            
             if (groupItems.length == rowWordsSet.length && 
                 groupItems.every((item) => rowWordsSet.contains(item))) {
               // Mark group as resolved
+              print('DEBUG: Row $row matches group $groupIndex (${group.label})');
               newResolved.add(groupIndex);
               updatedGroups[groupIndex] = Group(
                 label: updatedGroups[groupIndex].label,
@@ -316,6 +326,8 @@ class PuzzleController extends StateNotifier<AsyncValue<PuzzleState>> {
         print('DEBUG: All 4 groups resolved, calling _finishPuzzle');
         _finishPuzzle(updated);
       }
+    } else {
+      print('DEBUG: No changes detected in _checkForCompletedRows');
     }
   }
 
