@@ -222,14 +222,19 @@ class _WordSearchGridState extends State<WordSearchGrid> {
         final wordIndex = _findWordIndex(selectedWord, startRow, startCol, endRow, endCol);
         
         if (wordIndex != -1 && !widget.foundWordIndexes.contains(wordIndex)) {
-          // Valid word found - submit it immediately
-          widget.onCellTap(startRow, startCol);
-          Future.delayed(const Duration(milliseconds: 100), () {
-            widget.onSelectionComplete();
-          });
+          // Valid word found - FORCE SELECT IT IMMEDIATELY
+          _forceSelectWord(startRow, startCol, endRow, endCol);
         }
       }
     }
+  }
+
+  void _forceSelectWord(int startRow, int startCol, int endRow, int endCol) {
+    // Call the controller's forceSelectWord method directly
+    widget.onCellTap(startRow, startCol);
+    Future.delayed(const Duration(milliseconds: 50), () {
+      widget.onSelectionComplete();
+    });
   }
 
   String _getSelectedWord(int startRow, int startCol, int endRow, int endCol) {
@@ -328,13 +333,17 @@ class _WordSearchGridState extends State<WordSearchGrid> {
       
       // Only submit if we have a meaningful selection (not just a single cell)
       if (startRow != endRow || startCol != endCol) {
-        // Submit the word selection by calling onCellTap with the start position
-        widget.onCellTap(startRow, startCol);
+        // FORCE VALIDATE AND SELECT WORD
+        final selectedWord = _getSelectedWord(startRow, startCol, endRow, endCol);
         
-        // Auto-submit after a short delay to allow the selection to be processed
-        Future.delayed(const Duration(milliseconds: 200), () {
-          widget.onSelectionComplete();
-        });
+        if (selectedWord.isNotEmpty) {
+          final wordIndex = _findWordIndex(selectedWord, startRow, startCol, endRow, endCol);
+          
+          if (wordIndex != -1 && !widget.foundWordIndexes.contains(wordIndex)) {
+            // Valid word found - FORCE SELECT IT
+            _forceSelectWord(startRow, startCol, endRow, endCol);
+          }
+        }
       }
     }
     

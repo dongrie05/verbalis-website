@@ -161,14 +161,17 @@ class WordSearchController extends StateNotifier<AsyncValue<WordSearchState>> {
       final wordIndex = _findWordIndex(currentState.puzzle.words, selectedWord, selection);
       
       if (wordIndex != -1 && !currentState.foundWordIndexes.contains(wordIndex)) {
-        // Word found!
+        // Word found! - FORCE UPDATE STATE
         final newFoundWords = List<int>.from(currentState.foundWordIndexes)..add(wordIndex);
         final isCompleted = newFoundWords.length == currentState.puzzle.words.length;
         
-        state = AsyncValue.data(currentState.copyWith(
+        // Force state update with explicit copy
+        state = AsyncValue.data(WordSearchState(
+          puzzle: currentState.puzzle,
           foundWordIndexes: newFoundWords,
-          selections: [],
+          selections: [], // Clear selections after successful find
           isCompleted: isCompleted,
+          showLevelCompletion: currentState.showLevelCompletion,
         ));
         
         if (isCompleted) {
@@ -177,6 +180,48 @@ class WordSearchController extends StateNotifier<AsyncValue<WordSearchState>> {
       } else {
         // Wrong word - show feedback and clear selection
         clearSelection();
+      }
+    });
+  }
+
+  void forceSelectWord(int startRow, int startCol, int endRow, int endCol) {
+    state.whenData((currentState) {
+      if (currentState.isCompleted) return;
+      
+      final selectedWord = _getSelectedWord(currentState.puzzle, WordSearchSelection(
+        startRow: startRow,
+        startCol: startCol,
+        endRow: endRow,
+        endCol: endCol,
+      ));
+      
+      if (selectedWord.isEmpty) return;
+      
+      // Check if this word matches any of the puzzle words
+      final wordIndex = _findWordIndex(currentState.puzzle.words, selectedWord, WordSearchSelection(
+        startRow: startRow,
+        startCol: startCol,
+        endRow: endRow,
+        endCol: endCol,
+      ));
+      
+      if (wordIndex != -1 && !currentState.foundWordIndexes.contains(wordIndex)) {
+        // Word found! - FORCE UPDATE STATE
+        final newFoundWords = List<int>.from(currentState.foundWordIndexes)..add(wordIndex);
+        final isCompleted = newFoundWords.length == currentState.puzzle.words.length;
+        
+        // Force state update with explicit copy
+        state = AsyncValue.data(WordSearchState(
+          puzzle: currentState.puzzle,
+          foundWordIndexes: newFoundWords,
+          selections: [], // Clear selections after successful find
+          isCompleted: isCompleted,
+          showLevelCompletion: currentState.showLevelCompletion,
+        ));
+        
+        if (isCompleted) {
+          _finishLevel();
+        }
       }
     });
   }
