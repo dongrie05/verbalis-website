@@ -363,7 +363,11 @@ class PuzzleController extends StateNotifier<AsyncValue<PuzzleState>> {
   void _showLevelCompletionAfterDelay(PuzzleState s) {
     // Wait 5 seconds before showing completion screen
     Future.delayed(const Duration(seconds: 5), () {
-      _showLevelCompletion(s);
+      // Check if the state is still valid (not null)
+      final currentState = state.value;
+      if (currentState != null) {
+        _showLevelCompletion(s);
+      }
     });
   }
 
