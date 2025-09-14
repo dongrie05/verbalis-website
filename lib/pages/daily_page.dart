@@ -48,8 +48,8 @@ class _DailyPageState extends ConsumerState<DailyPage> {
         ),
         child: SafeArea(
           child: state.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (e, _) => Center(child: Text('Erro: $e')),
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (e, _) => Center(child: Text('Erro: $e')),
             data: (s) => s.showLevelCompletion
                 ? _buildLevelCompletionScreen(context, s)
                 : Column(
@@ -83,7 +83,7 @@ class _DailyPageState extends ConsumerState<DailyPage> {
     return Container(
       padding: const EdgeInsets.all(16),
       child: Row(
-        children: [
+          children: [
           // Progress indicator
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -137,7 +137,7 @@ class _DailyPageState extends ConsumerState<DailyPage> {
             onPressed: state.puzzle.hints.isNotEmpty ? () {
               final hint = state.puzzle.hints.first;
               ref.read(puzzleControllerProvider.notifier).markHintUsed();
-              ScaffoldMessenger.of(context).showSnackBar(
+                      ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(content: Text('${t.hint}: $hint')),
               );
             } : null,
@@ -286,7 +286,7 @@ class _DailyPageState extends ConsumerState<DailyPage> {
                     children: [
                       Expanded(
                         child: ElevatedButton(
-                          onPressed: () {
+                  onPressed: () {
                             Navigator.of(context).pop();
                             // Restart level logic here
                             ref.read(puzzleControllerProvider.notifier).loadLevel(settings.currentLevel);
