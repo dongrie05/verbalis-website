@@ -501,22 +501,34 @@ class WordSearchPainter extends CustomPainter {
     final endX = padding + endCol * cellSize + cellSize / 2;
     final endY = padding + endRow * cellSize + cellSize / 2;
 
-    // Extend line up and down for better coverage
+    // Extend line in the correct direction for better coverage
     final extendAmount = cellSize * 0.3; // 30% of cell size extension
-    final extendedStartY = startY - extendAmount;
-    final extendedEndY = endY + extendAmount;
+    
+    // Calculate direction vector
+    final deltaX = endX - startX;
+    final deltaY = endY - startY;
+    final length = (deltaX * deltaX + deltaY * deltaY).sqrt();
+    
+    // Normalize and extend in both directions
+    final extendX = length > 0 ? (deltaX / length) * extendAmount : 0;
+    final extendY = length > 0 ? (deltaY / length) * extendAmount : 0;
+    
+    final extendedStartX = startX - extendX;
+    final extendedStartY = startY - extendY;
+    final extendedEndX = endX + extendX;
+    final extendedEndY = endY + extendY;
 
-    // Draw background line first with extension
+    // Draw background line first with proper extension
     canvas.drawLine(
-      Offset(startX, extendedStartY),
-      Offset(endX, extendedEndY),
+      Offset(extendedStartX, extendedStartY),
+      Offset(extendedEndX, extendedEndY),
       backgroundPaint,
     );
 
-    // Draw main line on top with extension
+    // Draw main line on top with proper extension
     canvas.drawLine(
-      Offset(startX, extendedStartY),
-      Offset(endX, extendedEndY),
+      Offset(extendedStartX, extendedStartY),
+      Offset(extendedEndX, extendedEndY),
       paint,
     );
   }
