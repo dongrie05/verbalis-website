@@ -142,27 +142,15 @@ class HomePage extends ConsumerWidget {
                 
                 const SizedBox(height: 32),
                 
-                // Botões de modo de jogo
-                Row(
-                  children: [
-                    Expanded(
-                      child: _GameModeButton(
-                        title: t.word,
-                        icon: Icons.text_fields,
-                        isSelected: true,
-                        onTap: () => context.go('/wordsearch'),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _GameModeButton(
-                        title: 'Sopa de Letras',
-                        icon: Icons.grid_view,
-                        isSelected: false,
-                        onTap: () => context.go('/wordsearch'),
-                      ),
-                    ),
-                  ],
+                // Botão de modo de jogo
+                SizedBox(
+                  width: double.infinity,
+                  child: _GameModeButton(
+                    title: 'Sopa de Letras',
+                    icon: Icons.grid_view,
+                    isSelected: true,
+                    onTap: () => context.go('/wordsearch'),
+                  ),
                 ),
                 
                 const SizedBox(height: 32),
@@ -171,7 +159,7 @@ class HomePage extends ConsumerWidget {
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton.icon(
-                    onPressed: () => context.go('/calendar'),
+                    onPressed: () => context.go('/wordsearch'),
                     icon: const Icon(Icons.play_circle_outline),
                     label: Text('${t.continueLevel} ${settings.currentLevel}'),
                     style: FilledButton.styleFrom(
