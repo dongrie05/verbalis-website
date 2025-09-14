@@ -63,8 +63,6 @@ class _WordSearchPageState extends ConsumerState<WordSearchPage> {
                         ),
                       ),
                       
-                      // Action buttons
-                      _buildActionButtons(context, t, s),
                     ],
                   ),
           ),
@@ -194,49 +192,6 @@ class _WordSearchPageState extends ConsumerState<WordSearchPage> {
     );
   }
 
-  Widget _buildActionButtons(BuildContext context, AppLocalizations t, dynamic state) {
-    
-    return Container(
-      padding: const EdgeInsets.all(16),
-      child: Row(
-        children: [
-          // Clear selection button
-          Expanded(
-            child: OutlinedButton(
-              onPressed: () {
-                ref.read(wordSearchControllerProvider.notifier).clearSelection();
-              },
-              style: OutlinedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
-              child: Text('Limpar'),
-            ),
-          ),
-          
-          const SizedBox(width: 12),
-          
-          // Submit button
-          Expanded(
-            child: FilledButton(
-              onPressed: () {
-                ref.read(wordSearchControllerProvider.notifier).submitSelection();
-              },
-              style: FilledButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
-              ),
-              child: Text('Verificar'),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 
   Widget _buildLevelCompletionScreen(BuildContext context, dynamic state) {
     return WordSearchCompletionDialog(
