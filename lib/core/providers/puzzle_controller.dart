@@ -1,4 +1,3 @@
-import 'dart:math';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
@@ -10,7 +9,6 @@ import 'package:verbalis/core/providers/settings_controller.dart';
 import 'package:verbalis/core/repositories/puzzle_repository.dart';
 import 'package:verbalis/core/services/share_service.dart';
 import 'package:verbalis/core/usecases/check_guess.dart';
-import 'package:verbalis/core/utils/diacritics.dart';
 
 final hiveInitProvider = FutureProvider<void>((ref) async {
   await Hive.initFlutter();
@@ -119,35 +117,86 @@ class PuzzleController extends StateNotifier<AsyncValue<PuzzleState>> {
   }
 
   List<Group> _getCategoriesForLevel(int level) {
-    // Different categories for different levels
+    // Different categories for different levels - 50 levels total
     final allCategories = [
       // Level 1-5: Basic categories
       {'label': 'ANIMAIS', 'items': ['GATO', 'CÃO', 'PÁSSARO', 'PEIXE'], 'color': 'orange'},
       {'label': 'CORES', 'items': ['VERMELHO', 'AZUL', 'VERDE', 'AMARELO'], 'color': 'green'},
       {'label': 'FRUTAS', 'items': ['MAÇÃ', 'BANANA', 'LARANJA', 'UVA'], 'color': 'blue'},
       {'label': 'VEÍCULOS', 'items': ['CARRO', 'AUTOCARRO', 'BICICLETA', 'MOTO'], 'color': 'purple'},
+      {'label': 'FAMÍLIA', 'items': ['PAI', 'MÃE', 'FILHO', 'FILHA'], 'color': 'pink'},
       
       // Level 6-10: Intermediate categories
       {'label': 'PROFISSÕES', 'items': ['MÉDICO', 'PROFESSOR', 'POLÍCIA', 'BOMBEIRO'], 'color': 'red'},
       {'label': 'ESPORTES', 'items': ['FUTEBOL', 'BASQUETE', 'TÉNIS', 'NATAÇÃO'], 'color': 'yellow'},
       {'label': 'INSTRUMENTOS', 'items': ['PIANO', 'GUITARRA', 'VIOLINO', 'BATERIA'], 'color': 'pink'},
       {'label': 'PAÍSES', 'items': ['PORTUGAL', 'ESPANHA', 'FRANÇA', 'ITÁLIA'], 'color': 'teal'},
+      {'label': 'COMIDA', 'items': ['PÃO', 'LEITE', 'OVO', 'QUEIJO'], 'color': 'amber'},
       
-      // Level 11+: Advanced categories
+      // Level 11-15: Advanced categories
       {'label': 'CIÊNCIAS', 'items': ['QUÍMICA', 'FÍSICA', 'BIOLOGIA', 'MATEMÁTICA'], 'color': 'indigo'},
       {'label': 'LITERATURA', 'items': ['ROMANCE', 'POESIA', 'TEATRO', 'ENSAIO'], 'color': 'brown'},
       {'label': 'TECNOLOGIA', 'items': ['COMPUTADOR', 'SMARTPHONE', 'TABLET', 'LAPTOP'], 'color': 'cyan'},
       {'label': 'COZINHA', 'items': ['FACHA', 'COLHER', 'GARFO', 'PRATO'], 'color': 'amber'},
+      {'label': 'NATUREZA', 'items': ['ÁRVORE', 'FLOR', 'MONTANHA', 'RIO'], 'color': 'green'},
+      
+      // Level 16-20: Challenging categories
+      {'label': 'MÚSICA CLÁSSICA', 'items': ['SINFONIA', 'CONCERTO', 'SONATA', 'ÓPERA'], 'color': 'purple'},
+      {'label': 'ARTES VISUAIS', 'items': ['PINTURA', 'ESCULTURA', 'FOTOGRAFIA', 'DESENHO'], 'color': 'blue'},
+      {'label': 'FILOSOFIA', 'items': ['ÉTICA', 'LÓGICA', 'METAFÍSICA', 'ESTÉTICA'], 'color': 'indigo'},
+      {'label': 'GEOGRAFIA', 'items': ['CONTINENTE', 'OCEANO', 'DESERTO', 'FLORESTA'], 'color': 'teal'},
+      {'label': 'HISTÓRIA', 'items': ['ANTIGUIDADE', 'MEDIEVAL', 'RENASCIMENTO', 'MODERNA'], 'color': 'brown'},
+      
+      // Level 21-25: Expert categories
+      {'label': 'MEDICINA', 'items': ['CIRURGIA', 'DIAGNÓSTICO', 'TRATAMENTO', 'PREVENÇÃO'], 'color': 'red'},
+      {'label': 'PSICOLOGIA', 'items': ['CONSCIENTE', 'SUBCONSCIENTE', 'COMPORTAMENTO', 'EMOÇÃO'], 'color': 'pink'},
+      {'label': 'ECONOMIA', 'items': ['CAPITALISMO', 'SOCIALISMO', 'INFLATION', 'RECESSÃO'], 'color': 'green'},
+      {'label': 'POLÍTICA', 'items': ['DEMOCRACIA', 'AUTOCRACIA', 'REPÚBLICA', 'MONARQUIA'], 'color': 'blue'},
+      {'label': 'RELIGIÃO', 'items': ['CRISTIANISMO', 'ISLAMISMO', 'BUDISMO', 'JUDAÍSMO'], 'color': 'purple'},
+      
+      // Level 26-30: Master categories
+      {'label': 'ASTRONOMIA', 'items': ['GALÁXIA', 'NEBULOSA', 'PLANETA', 'ASTEROIDE'], 'color': 'indigo'},
+      {'label': 'QUÍMICA ORGÂNICA', 'items': ['CARBONO', 'HIDROGÉNIO', 'OXIGÉNIO', 'NITROGÉNIO'], 'color': 'cyan'},
+      {'label': 'LINGUÍSTICA', 'items': ['FONÉTICA', 'MORFOLOGIA', 'SINTAXE', 'SEMÂNTICA'], 'color': 'amber'},
+      {'label': 'ARQUITETURA', 'items': ['GÓTICO', 'BARROCO', 'RENASCENTISTA', 'MODERNO'], 'color': 'brown'},
+      {'label': 'CULINÁRIA', 'items': ['SOUS-VIDE', 'CONFIT', 'JULIENNE', 'BRUNOISE'], 'color': 'orange'},
+      
+      // Level 31-35: Expert+ categories
+      {'label': 'NEUROCIÊNCIA', 'items': ['NEURÓNIO', 'SINAPSE', 'DOPAMINA', 'SEROTONINA'], 'color': 'pink'},
+      {'label': 'GENÉTICA', 'items': ['CROMOSSOMA', 'DNA', 'RNA', 'PROTEÍNA'], 'color': 'green'},
+      {'label': 'FÍSICA QUÂNTICA', 'items': ['ELETRÃO', 'PROTÃO', 'NEUTRÃO', 'FOTÃO'], 'color': 'blue'},
+      {'label': 'MATEMÁTICA AVANÇADA', 'items': ['CÁLCULO', 'ÁLGEBRA', 'GEOMETRIA', 'ESTATÍSTICA'], 'color': 'purple'},
+      {'label': 'LITERATURA CLÁSSICA', 'items': ['HOMERO', 'VIRGÍLIO', 'DANTE', 'SHAKESPEARE'], 'color': 'indigo'},
+      
+      // Level 36-40: Master+ categories
+      {'label': 'ARTES CÊNICAS', 'items': ['TRAGÉDIA', 'COMÉDIA', 'DRAMA', 'MELODRAMA'], 'color': 'red'},
+      {'label': 'MÚSICA ERUDITA', 'items': ['BACH', 'MOZART', 'BEETHOVEN', 'CHOPIN'], 'color': 'yellow'},
+      {'label': 'PINTURA RENASCENTISTA', 'items': ['LEONARDO', 'MICHELANGELO', 'RAPHAEL', 'TITIAN'], 'color': 'orange'},
+      {'label': 'FILOSOFIA MODERNA', 'items': ['KANT', 'HEGEL', 'NIETZSCHE', 'SARTRE'], 'color': 'brown'},
+      {'label': 'CIÊNCIA POLÍTICA', 'items': ['LIBERALISMO', 'CONSERVADORISMO', 'SOCIALISMO', 'ANARQUISMO'], 'color': 'teal'},
+      
+      // Level 41-45: Expert++ categories
+      {'label': 'ANTROPOLOGIA', 'items': ['CULTURA', 'SOCIEDADE', 'RITUAL', 'SIMBOLISMO'], 'color': 'cyan'},
+      {'label': 'SOCIOLOGIA', 'items': ['ESTRUTURA', 'FUNÇÃO', 'CONFLITO', 'MUDANÇA'], 'color': 'amber'},
+      {'label': 'PEDAGOGIA', 'items': ['APRENDIZAGEM', 'ENSINO', 'AVALIAÇÃO', 'CURRÍCULO'], 'color': 'green'},
+      {'label': 'DIREITO', 'items': ['CONSTITUIÇÃO', 'CÓDIGO', 'JURISPRUDÊNCIA', 'PRECEDENTE'], 'color': 'blue'},
+      {'label': 'ADMINISTRAÇÃO', 'items': ['GESTÃO', 'LIDERANÇA', 'ORGANIZAÇÃO', 'PLANEAMENTO'], 'color': 'purple'},
+      
+      // Level 46-50: Legendary categories
+      {'label': 'METAFÍSICA', 'items': ['EXISTÊNCIA', 'REALIDADE', 'TEMPO', 'ESPAÇO'], 'color': 'indigo'},
+      {'label': 'EPISTEMOLOGIA', 'items': ['CONHECIMENTO', 'VERDADE', 'CRENÇA', 'JUSTIFICAÇÃO'], 'color': 'brown'},
+      {'label': 'ONTOLOGIA', 'items': ['SER', 'ESSÊNCIA', 'ACIDENTE', 'SUBSTÂNCIA'], 'color': 'pink'},
+      {'label': 'AXIOLOGIA', 'items': ['VALOR', 'BEM', 'MAL', 'BELEZA'], 'color': 'red'},
+      {'label': 'COSMOLOGIA', 'items': ['UNIVERSO', 'BIG-BANG', 'EVOLUÇÃO', 'ENTROPIA'], 'color': 'teal'},
     ];
     
-    // Use level as seed for consistent but different categories per level
-    final random = Random(level * 1000 + DateTime.now().millisecondsSinceEpoch);
-    final shuffledCategories = List<Map<String, dynamic>>.from(allCategories)..shuffle(random);
-    
-    // Select first 4 categories
+    // Select 4 categories based on level
+    final startIndex = ((level - 1) * 4) % allCategories.length;
     final selectedCategories = <Group>[];
+    
     for (int i = 0; i < 4; i++) {
-      final category = shuffledCategories[i];
+      final categoryIndex = (startIndex + i) % allCategories.length;
+      final category = allCategories[categoryIndex];
       selectedCategories.add(Group(
         label: category['label'] as String,
         items: List<String>.from(category['items'] as List),
@@ -171,8 +220,10 @@ class PuzzleController extends StateNotifier<AsyncValue<PuzzleState>> {
   String _getDifficultyForLevel(int level) {
     if (level <= 5) return 'fácil';
     if (level <= 10) return 'médio';
-    if (level <= 15) return 'difícil';
-    return 'expert';
+    if (level <= 20) return 'difícil';
+    if (level <= 35) return 'expert';
+    if (level <= 45) return 'master';
+    return 'legendary';
   }
 
   List<String> _generateHintsForLevel(int level) {
@@ -181,6 +232,12 @@ class PuzzleController extends StateNotifier<AsyncValue<PuzzleState>> {
       'Agrupa palavras relacionadas',
       'Procura por semelhanças',
       'Considera o contexto das palavras',
+      'Analisa a origem etimológica',
+      'Pensa em áreas de conhecimento',
+      'Considera períodos históricos',
+      'Procura por conceitos abstratos',
+      'Pensa em disciplinas académicas',
+      'Analisa características comuns',
     ];
     return [hints[level % hints.length]];
   }
@@ -264,8 +321,6 @@ class PuzzleController extends StateNotifier<AsyncValue<PuzzleState>> {
     final updatedGroups = List<Group>.from(state.groups);
     bool hasChanges = false;
     
-    print('DEBUG: _checkForCompletedRows called with ${state.resolvedGroupIndexes.length} resolved groups');
-    
     // Check each row for 4 words that form a valid group
     for (int row = 0; row < 6; row++) {
       final rowWords = <String>[];
@@ -276,26 +331,18 @@ class PuzzleController extends StateNotifier<AsyncValue<PuzzleState>> {
         }
       }
       
-      print('DEBUG: Row $row words: $rowWords');
-      
       if (rowWords.length == 4) {
         // Check against all unresolved groups to find a match
         for (int groupIndex = 0; groupIndex < state.groups.length; groupIndex++) {
           if (!newResolved.contains(groupIndex)) {
             final group = state.groups[groupIndex];
-            // Check if all words in the row match this group (using normalization)
-            final groupItems = group.items.map(normalize).toSet();
-            final rowWordsSet = rowWords.map(normalize).toSet();
-            
-            print('DEBUG: Checking row $row against group $groupIndex: ${group.label}');
-            print('DEBUG: Group items: ${group.items} -> ${groupItems}');
-            print('DEBUG: Row words: $rowWords -> $rowWordsSet');
-            print('DEBUG: Match: ${groupItems.length == rowWordsSet.length && groupItems.every((item) => rowWordsSet.contains(item))}');
+            // Check if all words in the row match this group
+            final groupItems = group.items.toSet();
+            final rowWordsSet = rowWords.toSet();
             
             if (groupItems.length == rowWordsSet.length && 
                 groupItems.every((item) => rowWordsSet.contains(item))) {
               // Mark group as resolved
-              print('DEBUG: Row $row matches group $groupIndex (${group.label})');
               newResolved.add(groupIndex);
               updatedGroups[groupIndex] = Group(
                 label: updatedGroups[groupIndex].label,
@@ -321,13 +368,9 @@ class PuzzleController extends StateNotifier<AsyncValue<PuzzleState>> {
       this.state = AsyncValue.data(updated);
       _persistProgress(updated);
       
-      print('DEBUG: Resolved groups: ${newResolved.length}/4');
       if (newResolved.length >= 4) {
-        print('DEBUG: All 4 groups resolved, calling _finishPuzzle');
         _finishPuzzle(updated);
       }
-    } else {
-      print('DEBUG: No changes detected in _checkForCompletedRows');
     }
   }
 
@@ -345,7 +388,6 @@ class PuzzleController extends StateNotifier<AsyncValue<PuzzleState>> {
   }
 
   Future<void> _finishPuzzle(PuzzleState s) async {
-    print('DEBUG: _finishPuzzle called');
     final existing = _repo.getProgress(s.puzzle.id);
     final start = existing?.startTime ?? DateTime.now();
     final duration = DateTime.now().difference(start).inSeconds;
@@ -367,28 +409,21 @@ class PuzzleController extends StateNotifier<AsyncValue<PuzzleState>> {
     if (levelMatch != null) {
       final currentLevel = int.parse(levelMatch.group(1)!);
       final nextLevel = currentLevel + 1;
-      print('DEBUG: Updating level from $currentLevel to $nextLevel');
       _ref.read(settingsProvider.notifier).setCurrentLevel(nextLevel);
     }
     
-    // Mark level as completed (for visual feedback)
-    final completed = s.copyWith(isCompleted: true);
-    state = AsyncValue.data(completed);
-    print('DEBUG: Level marked as completed, showing completion screen immediately');
+    // Wait 5 seconds before showing completion screen
+    await Future.delayed(const Duration(seconds: 5));
     
-    // Show level completion screen immediately
+    // Show level completion screen
     _showLevelCompletion(s);
   }
-
 
   void _showLevelCompletion(PuzzleState s) {
     // This will be handled by the UI layer
     // The state will include a flag to show completion screen
-    print('DEBUG: Setting showLevelCompletion to true');
     final updated = s.copyWith(showLevelCompletion: true);
-    print('DEBUG: Updated state showLevelCompletion: ${updated.showLevelCompletion}');
     state = AsyncValue.data(updated);
-    print('DEBUG: State updated, current showLevelCompletion: ${state.value?.showLevelCompletion}');
   }
 
   void hideLevelCompletion() {

@@ -17,7 +17,6 @@ class LevelCompletionDialog extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    print('DEBUG: LevelCompletionDialog build called for level $currentLevel');
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 

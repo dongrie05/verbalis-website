@@ -5,7 +5,6 @@ class WordSearchGrid extends StatefulWidget {
   final WordSearch puzzle;
   final List<int> foundWordIndexes;
   final List<WordSearchSelection> selections;
-  final bool isCompleted;
   final Function(int row, int col) onCellTap;
   final VoidCallback onSelectionComplete;
 
@@ -14,7 +13,6 @@ class WordSearchGrid extends StatefulWidget {
     required this.puzzle,
     required this.foundWordIndexes,
     required this.selections,
-    this.isCompleted = false,
     required this.onCellTap,
     required this.onSelectionComplete,
   });
@@ -35,83 +33,29 @@ class _WordSearchGridState extends State<WordSearchGrid> {
         aspectRatio: 1.0,
         child: Container(
           decoration: BoxDecoration(
-            color: widget.isCompleted 
-                ? colorScheme.primaryContainer.withValues(alpha: 0.3)
-                : colorScheme.surface,
+            color: colorScheme.surface,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: widget.isCompleted 
-                  ? colorScheme.primary
-                  : colorScheme.outline.withValues(alpha: 0.3),
-              width: widget.isCompleted ? 2 : 1,
+              color: colorScheme.outline.withValues(alpha: 0.3),
             ),
-            boxShadow: widget.isCompleted ? [
-              BoxShadow(
-                color: colorScheme.primary.withValues(alpha: 0.3),
-                blurRadius: 8,
-                spreadRadius: 2,
-              ),
-            ] : null,
           ),
-          child: Stack(
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(8),
-                child: GridView.builder(
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: widget.puzzle.gridSize,
-                    crossAxisSpacing: 2,
-                    mainAxisSpacing: 2,
-                  ),
-                  itemCount: widget.puzzle.gridSize * widget.puzzle.gridSize,
-                  itemBuilder: (context, index) {
-                    final row = index ~/ widget.puzzle.gridSize;
-                    final col = index % widget.puzzle.gridSize;
-                    final letter = widget.puzzle.grid[row][col];
-                    
-                    return _buildCell(row, col, letter);
-                  },
-                ),
+          child: Padding(
+            padding: const EdgeInsets.all(8),
+            child: GridView.builder(
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: widget.puzzle.gridSize,
+                crossAxisSpacing: 2,
+                mainAxisSpacing: 2,
               ),
-              
-              // Level completed overlay
-              if (widget.isCompleted)
-                Positioned.fill(
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: colorScheme.primary.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Center(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                        decoration: BoxDecoration(
-                          color: colorScheme.primary,
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.check_circle,
-                              color: colorScheme.onPrimary,
-                              size: 24,
-                            ),
-                            const SizedBox(width: 12),
-                            Text(
-                              'Nível Completado!',
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                color: colorScheme.onPrimary,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-            ],
+              itemCount: widget.puzzle.gridSize * widget.puzzle.gridSize,
+              itemBuilder: (context, index) {
+                final row = index ~/ widget.puzzle.gridSize;
+                final col = index % widget.puzzle.gridSize;
+                final letter = widget.puzzle.grid[row][col];
+                
+                return _buildCell(row, col, letter);
+              },
+            ),
           ),
         ),
       ),
@@ -149,19 +93,35 @@ class _WordSearchGridState extends State<WordSearchGrid> {
     }
     
     return GestureDetector(
-      onTap: () => widget.onCellTap(row, col),
+      onTap: () {
+        widget.onCellTap(row, col);
+        
+        // Auto-submit if selection is complete
+        if (widget.selections.isNotEmpty) {
+          final selection = widget.selections.last;
+          if (selection.startRow != selection.endRow || 
+              selection.startCol != selection.endCol) {
+            Future.delayed(const Duration(milliseconds: 500), () {
+              widget.onSelectionComplete();
+            });
+          }
+        }
+      },
       child: Container(
         decoration: BoxDecoration(
           color: backgroundColor,
           borderRadius: BorderRadius.circular(4),
-          border: Border.all(color: borderColor, width: 1),
+          border: Border.all(
+            color: borderColor,
+            width: isSelected || isInSelection ? 2 : 1,
+          ),
         ),
         child: Center(
           child: Text(
             letter,
             style: theme.textTheme.bodyLarge?.copyWith(
               color: textColor,
-              fontWeight: FontWeight.bold,
+              fontWeight: isInFoundWord ? FontWeight.bold : FontWeight.normal,
             ),
           ),
         ),
@@ -203,6 +163,9 @@ class _WordSearchGridState extends State<WordSearchGrid> {
     final minCol = word.startCol < word.endCol ? word.startCol : word.endCol;
     final maxCol = word.startCol > word.endCol ? word.startCol : word.endCol;
     
-    return row >= minRow && row <= maxRow && col >= minCol && col <= maxCol;
+    return row >= minRow &&
+        row <= maxRow &&
+        col >= minCol &&
+        col <= maxCol;
   }
 }

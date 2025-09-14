@@ -4,8 +4,9 @@ import 'package:verbalis/core/models/word_search.dart';
 class WordSearchGenerator {
   static final Random _random = Random();
   
-  // Categorias de palavras em português
+  // Categorias de palavras em português - 50 níveis
   static const Map<String, List<String>> _wordCategories = {
+    // Níveis 1-10: Básico
     'animais': [
       'gato', 'cão', 'pássaro', 'peixe', 'cavalo', 'vaca', 'porco', 'ovelha',
       'coelho', 'rato', 'elefante', 'leão', 'tigre', 'urso', 'lobo', 'raposa',
@@ -40,6 +41,126 @@ class WordSearchGenerator {
       'galho', 'pétala', 'espinho', 'casca', 'musgo', 'líquen', 'fungo',
       'montanha', 'rio', 'lago', 'oceano', 'praia', 'deserto', 'floresta',
       'campo', 'vale', 'colina', 'cachoeira', 'grotão', 'caverna'
+    ],
+    
+    // Níveis 11-20: Intermédio
+    'profissões': [
+      'médico', 'professor', 'polícia', 'bombeiro', 'enfermeiro', 'advogado',
+      'engenheiro', 'arquiteto', 'contabilista', 'veterinário', 'dentista',
+      'farmacêutico', 'psicólogo', 'sociólogo', 'antropólogo', 'historiador',
+      'geógrafo', 'biólogo', 'químico', 'físico', 'matemático', 'astrónomo'
+    ],
+    'esportes': [
+      'futebol', 'basquete', 'ténis', 'natação', 'atletismo', 'ciclismo',
+      'voleibol', 'handebol', 'rugby', 'golfe', 'ténis', 'badminton',
+      'boxe', 'judo', 'karaté', 'taekwondo', 'esgrima', 'tiro', 'arco',
+      'hipismo', 'ginástica', 'dança', 'patinagem', 'esqui', 'snowboard'
+    ],
+    'música': [
+      'piano', 'guitarra', 'violino', 'bateria', 'flauta', 'saxofone',
+      'trompete', 'trombone', 'violoncelo', 'contrabaixo', 'harpa',
+      'acordeão', 'órgão', 'clarinete', 'oboé', 'fagote', 'tuba',
+      'xilofone', 'marimba', 'vibrafone', 'gong', 'sinos', 'tambor'
+    ],
+    'países': [
+      'portugal', 'espanha', 'frança', 'itália', 'alemanha', 'reino',
+      'irlanda', 'holanda', 'bélgica', 'suíça', 'áustria', 'polónia',
+      'república', 'hungria', 'roménia', 'bulgária', 'grécia', 'turquia',
+      'rússia', 'china', 'japão', 'índia', 'brasil', 'argentina'
+    ],
+    'ciências': [
+      'química', 'física', 'biologia', 'matemática', 'geologia', 'astronomia',
+      'medicina', 'psicologia', 'sociologia', 'antropologia', 'história',
+      'geografia', 'economia', 'filosofia', 'literatura', 'linguística',
+      'arquitetura', 'engenharia', 'tecnologia', 'informática', 'robótica'
+    ],
+    
+    // Níveis 21-30: Avançado
+    'arte': [
+      'pintura', 'escultura', 'fotografia', 'desenho', 'gravura', 'cerâmica',
+      'mosaico', 'vitral', 'têxtil', 'arquitetura', 'design', 'moda',
+      'cinema', 'teatro', 'dança', 'ópera', 'balé', 'música', 'literatura',
+      'poesia', 'romance', 'ensaio', 'crítica', 'estética', 'criatividade'
+    ],
+    'história': [
+      'antiguidade', 'medieval', 'renascimento', 'moderna', 'contemporânea',
+      'pré-história', 'idade', 'feudalismo', 'absolutismo', 'iluminismo',
+      'revolução', 'industrial', 'guerra', 'mundial', 'guerra', 'fria',
+      'democracia', 'república', 'monarquia', 'império', 'civilização'
+    ],
+    'filosofia': [
+      'ética', 'lógica', 'metafísica', 'estética', 'epistemologia', 'ontologia',
+      'axiologia', 'cosmologia', 'antropologia', 'filosófica', 'existencialismo',
+      'racionalismo', 'empirismo', 'idealismo', 'materialismo', 'pragmatismo',
+      'fenomenologia', 'hermenêutica', 'estruturalismo', 'pós-modernismo'
+    ],
+    'tecnologia': [
+      'computador', 'smartphone', 'tablet', 'laptop', 'internet', 'software',
+      'hardware', 'programação', 'algoritmo', 'inteligência', 'artificial',
+      'robótica', 'nanotecnologia', 'biotecnologia', 'energia', 'renovável',
+      'sustentabilidade', 'inovação', 'digitalização', 'automação'
+    ],
+    'medicina': [
+      'cirurgia', 'diagnóstico', 'tratamento', 'prevenção', 'terapia',
+      'farmacologia', 'anatomia', 'fisiologia', 'patologia', 'neurologia',
+      'cardiologia', 'oncologia', 'pediatria', 'geriatria', 'psiquiatria',
+      'dermatologia', 'oftalmologia', 'otorrinolaringologia', 'ginecologia'
+    ],
+    
+    // Níveis 31-40: Expert
+    'literatura': [
+      'romance', 'poesia', 'teatro', 'ensaio', 'crónica', 'biografia',
+      'autobiografia', 'memórias', 'diário', 'correspondência', 'epistolar',
+      'narrativa', 'lírica', 'épica', 'dramática', 'tragédia', 'comédia',
+      'drama', 'melodrama', 'farsa', 'sátira', 'paródia', 'alegoria'
+    ],
+    'matemática': [
+      'álgebra', 'geometria', 'cálculo', 'estatística', 'probabilidade',
+      'trigonometria', 'análise', 'topologia', 'teoria', 'números',
+      'equação', 'função', 'derivada', 'integral', 'limite', 'convergência',
+      'divergência', 'série', 'sequência', 'matriz', 'determinante'
+    ],
+    'química': [
+      'átomo', 'molécula', 'elemento', 'composto', 'reação', 'catalisador',
+      'oxidação', 'redução', 'ácido', 'base', 'sal', 'ph', 'concentração',
+      'molaridade', 'estequiometria', 'termodinâmica', 'cinética', 'equilíbrio'
+    ],
+    'física': [
+      'mecânica', 'termodinâmica', 'eletromagnetismo', 'óptica', 'acústica',
+      'relatividade', 'quântica', 'energia', 'força', 'momento', 'velocidade',
+      'aceleração', 'massa', 'peso', 'pressão', 'temperatura', 'calor'
+    ],
+    'biologia': [
+      'célula', 'organismo', 'ecossistema', 'evolução', 'genética', 'dna',
+      'rna', 'proteína', 'enzima', 'metabolismo', 'fotossíntese', 'respiração',
+      'reprodução', 'desenvolvimento', 'adaptação', 'seleção', 'natural'
+    ],
+    
+    // Níveis 41-50: Legendary
+    'psicologia': [
+      'consciente', 'subconsciente', 'inconsciente', 'comportamento', 'emoção',
+      'cognição', 'percepção', 'memória', 'aprendizagem', 'motivação',
+      'personalidade', 'inteligência', 'criatividade', 'intuição', 'razão'
+    ],
+    'sociologia': [
+      'sociedade', 'cultura', 'estrutura', 'função', 'conflito', 'mudança',
+      'instituição', 'organização', 'grupo', 'comunidade', 'identidade',
+      'socialização', 'desigualdade', 'poder', 'autoridade', 'legitimidade'
+    ],
+    'economia': [
+      'capitalismo', 'socialismo', 'mercado', 'oferta', 'procura', 'preço',
+      'valor', 'moeda', 'inflação', 'recessão', 'crescimento', 'desenvolvimento',
+      'produção', 'consumo', 'investimento', 'poupança', 'crédito', 'débito'
+    ],
+    'política': [
+      'democracia', 'autocracia', 'república', 'monarquia', 'parlamento',
+      'governo', 'estado', 'nação', 'soberania', 'cidadania', 'direitos',
+      'deveres', 'constituição', 'lei', 'justiça', 'liberdade', 'igualdade'
+    ],
+    'religião': [
+      'cristianismo', 'islamismo', 'budismo', 'judaísmo', 'hinduísmo',
+      'espiritualidade', 'fé', 'crença', 'ritual', 'cerimónia', 'sacramento',
+      'oração', 'meditação', 'contemplação', 'misticismo', 'transcendência'
     ]
   };
 
@@ -63,28 +184,52 @@ class WordSearchGenerator {
   }
 
   static Map<String, dynamic> _getDifficulty(int level) {
-    if (level <= 10) {
+    if (level <= 5) {
       return {
         'minWords': 3,
-        'maxWords': 5,
+        'maxWords': 4,
         'minWordLength': 3,
-        'maxWordLength': 6,
+        'maxWordLength': 5,
         'gridSize': 'small',
       };
-    } else if (level <= 30) {
+    } else if (level <= 15) {
+      return {
+        'minWords': 4,
+        'maxWords': 6,
+        'minWordLength': 4,
+        'maxWordLength': 7,
+        'gridSize': 'small',
+      };
+    } else if (level <= 25) {
       return {
         'minWords': 5,
         'maxWords': 8,
-        'minWordLength': 4,
-        'maxWordLength': 8,
+        'minWordLength': 5,
+        'maxWordLength': 9,
         'gridSize': 'medium',
       };
-    } else {
+    } else if (level <= 35) {
+      return {
+        'minWords': 6,
+        'maxWords': 10,
+        'minWordLength': 6,
+        'maxWordLength': 12,
+        'gridSize': 'medium',
+      };
+    } else if (level <= 45) {
       return {
         'minWords': 8,
         'maxWords': 12,
-        'minWordLength': 5,
-        'maxWordLength': 10,
+        'minWordLength': 7,
+        'maxWordLength': 15,
+        'gridSize': 'large',
+      };
+    } else {
+      return {
+        'minWords': 10,
+        'maxWords': 15,
+        'minWordLength': 8,
+        'maxWordLength': 20,
         'gridSize': 'large',
       };
     }
@@ -120,12 +265,18 @@ class WordSearchGenerator {
   }
 
   static int _getGridSize(int level) {
-    if (level <= 10) {
-      return 5 + _random.nextInt(3); // 5x5 to 7x7
-    } else if (level <= 30) {
-      return 8 + _random.nextInt(3); // 8x8 to 10x10
+    if (level <= 5) {
+      return 5 + _random.nextInt(2); // 5x5 to 6x6
+    } else if (level <= 15) {
+      return 6 + _random.nextInt(2); // 6x6 to 7x7
+    } else if (level <= 25) {
+      return 7 + _random.nextInt(2); // 7x7 to 8x8
+    } else if (level <= 35) {
+      return 8 + _random.nextInt(2); // 8x8 to 9x9
+    } else if (level <= 45) {
+      return 9 + _random.nextInt(2); // 9x9 to 10x10
     } else {
-      return 11 + _random.nextInt(2); // 11x11 to 12x12
+      return 10 + _random.nextInt(3); // 10x10 to 12x12
     }
   }
 

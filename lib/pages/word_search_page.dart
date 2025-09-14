@@ -54,7 +54,6 @@ class _WordSearchPageState extends ConsumerState<WordSearchPage> {
                           puzzle: s.puzzle,
                           foundWordIndexes: s.foundWordIndexes,
                           selections: s.selections,
-                          isCompleted: s.isCompleted,
                           onCellTap: (row, col) {
                             ref.read(wordSearchControllerProvider.notifier).selectCell(row, col);
                           },

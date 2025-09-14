@@ -30,7 +30,6 @@ class _DailyPageState extends ConsumerState<DailyPage> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(puzzleControllerProvider);
-    print('DEBUG: DailyPage build called, state: ${state.runtimeType}');
     final t = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
@@ -51,11 +50,9 @@ class _DailyPageState extends ConsumerState<DailyPage> {
           child: state.when(
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (e, _) => Center(child: Text('Erro: $e')),
-            data: (s) {
-              print('DEBUG: UI - showLevelCompletion: ${s.showLevelCompletion}');
-              return s.showLevelCompletion
-                  ? _buildLevelCompletionScreen(context, s)
-                  : Column(
+            data: (s) => s.showLevelCompletion
+                ? _buildLevelCompletionScreen(context, s)
+                : Column(
                     children: [
                       // Header com progresso, dicas e menu
                       _buildHeader(context, t, s),
@@ -66,15 +63,13 @@ class _DailyPageState extends ConsumerState<DailyPage> {
                           words: s.wordGrid,
                           resolvedGroupIndexes: s.resolvedGroupIndexes,
                           groups: s.groups,
-                          isCompleted: s.isCompleted,
                         ),
                       ),
                       
                       // Ad banner space
                       _buildAdBanner(context),
                     ],
-                  );
-            },
+                  ),
           ),
         ),
       ),
