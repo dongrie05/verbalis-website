@@ -44,12 +44,57 @@ class WordSearchController extends StateNotifier<AsyncValue<WordSearchState>> {
       
       final newSelections = List<WordSearchSelection>.from(currentState.selections);
       
-      // Always start a new selection for better drag-to-select experience
+      // Start a new selection
       newSelections.add(WordSearchSelection(
         startRow: row,
         startCol: col,
         endRow: row,
         endCol: col,
+      ));
+      
+      state = AsyncValue.data(currentState.copyWith(selections: newSelections));
+    });
+  }
+
+  void selectCellWithEnd(int startRow, int startCol, int endRow, int endCol) {
+    state.whenData((currentState) {
+      if (currentState.isCompleted) return;
+      
+      final newSelections = List<WordSearchSelection>.from(currentState.selections);
+      
+      // Update the last selection with the end position
+      if (newSelections.isNotEmpty) {
+        newSelections[newSelections.length - 1] = WordSearchSelection(
+          startRow: startRow,
+          startCol: startCol,
+          endRow: endRow,
+          endCol: endCol,
+        );
+      } else {
+        newSelections.add(WordSearchSelection(
+          startRow: startRow,
+          startCol: startCol,
+          endRow: endRow,
+          endCol: endCol,
+        ));
+      }
+      
+      state = AsyncValue.data(currentState.copyWith(selections: newSelections));
+    });
+  }
+
+  void selectWord(int startRow, int startCol, int endRow, int endCol) {
+    state.whenData((currentState) {
+      if (currentState.isCompleted) return;
+      
+      final newSelections = List<WordSearchSelection>.from(currentState.selections);
+      
+      // Add the word selection
+      newSelections.add(WordSearchSelection(
+        startRow: startRow,
+        startCol: startCol,
+        endRow: endRow,
+        endCol: endCol,
       ));
       
       state = AsyncValue.data(currentState.copyWith(selections: newSelections));
@@ -112,8 +157,49 @@ class WordSearchController extends StateNotifier<AsyncValue<WordSearchState>> {
           _finishLevel();
         }
       } else {
-        // Wrong word
+        // Wrong word - show feedback and clear selection
         clearSelection();
+      }
+    });
+  }
+
+  void submitWordSelection(int startRow, int startCol, int endRow, int endCol) {
+    state.whenData((currentState) {
+      if (currentState.isCompleted) return;
+      
+      final selection = WordSearchSelection(
+        startRow: startRow,
+        startCol: startCol,
+        endRow: endRow,
+        endCol: endCol,
+      );
+      
+      final selectedWord = _getSelectedWord(currentState.puzzle, selection);
+      
+      if (selectedWord.isEmpty) {
+        return;
+      }
+      
+      // Check if this word matches any of the puzzle words
+      final wordIndex = _findWordIndex(currentState.puzzle.words, selectedWord, selection);
+      
+      if (wordIndex != -1 && !currentState.foundWordIndexes.contains(wordIndex)) {
+        // Word found!
+        final newFoundWords = List<int>.from(currentState.foundWordIndexes)..add(wordIndex);
+        final isCompleted = newFoundWords.length == currentState.puzzle.words.length;
+        
+        state = AsyncValue.data(currentState.copyWith(
+          foundWordIndexes: newFoundWords,
+          selections: [],
+          isCompleted: isCompleted,
+        ));
+        
+        if (isCompleted) {
+          _finishLevel();
+        }
+      } else {
+        // Wrong word - show feedback
+        // Could add haptic feedback or visual feedback here
       }
     });
   }
@@ -242,12 +328,24 @@ class WordSearchController extends StateNotifier<AsyncValue<WordSearchState>> {
   int _findWordIndex(List<WordSearchWord> words, String selectedWord, WordSearchSelection selection) {
     for (int i = 0; i < words.length; i++) {
       final word = words[i];
-      if (word.word.toUpperCase() == selectedWord.toUpperCase() &&
-          word.startRow == selection.startRow &&
-          word.startCol == selection.startCol &&
-          word.endRow == selection.endRow &&
-          word.endCol == selection.endCol) {
-        return i;
+      
+      // Check if the word matches (case insensitive)
+      if (word.word.toUpperCase() == selectedWord.toUpperCase()) {
+        // Check if the selection matches the word position (in any direction)
+        final wordStartRow = word.startRow < word.endRow ? word.startRow : word.endRow;
+        final wordEndRow = word.startRow > word.endRow ? word.startRow : word.endRow;
+        final wordStartCol = word.startCol < word.endCol ? word.startCol : word.endCol;
+        final wordEndCol = word.startCol > word.endCol ? word.startCol : word.endCol;
+        
+        final selStartRow = selection.startRow < selection.endRow ? selection.startRow : selection.endRow;
+        final selEndRow = selection.startRow > selection.endRow ? selection.startRow : selection.endRow;
+        final selStartCol = selection.startCol < selection.endCol ? selection.startCol : selection.endCol;
+        final selEndCol = selection.startCol > selection.endCol ? selection.startCol : selection.endCol;
+        
+        if (wordStartRow == selStartRow && wordEndRow == selEndRow &&
+            wordStartCol == selStartCol && wordEndCol == selEndCol) {
+          return i;
+        }
       }
     }
     return -1;

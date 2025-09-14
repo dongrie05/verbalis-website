@@ -108,22 +108,14 @@ class _WordSearchGridState extends State<WordSearchGrid> {
     final isInFoundWord = _isCellInFoundWord(row, col);
     final isInDragSelection = _isCellInDragSelection(row, col);
     
-    Color backgroundColor;
     Color textColor;
-    Color borderColor;
     
     if (isInFoundWord) {
-      backgroundColor = colorScheme.primary.withValues(alpha: 0.3);
       textColor = colorScheme.primary;
-      borderColor = colorScheme.primary;
     } else if (isInDragSelection) {
-      backgroundColor = colorScheme.primaryContainer.withValues(alpha: 0.5);
       textColor = colorScheme.onPrimaryContainer;
-      borderColor = colorScheme.primary;
     } else {
-      backgroundColor = colorScheme.surface;
       textColor = colorScheme.onSurface;
-      borderColor = colorScheme.outline.withValues(alpha: 0.3);
     }
     
     return GestureDetector(
@@ -131,13 +123,8 @@ class _WordSearchGridState extends State<WordSearchGrid> {
         widget.onCellTap(row, col);
       },
       child: Container(
-        decoration: BoxDecoration(
-          color: backgroundColor,
-          borderRadius: BorderRadius.circular(4),
-          border: Border.all(
-            color: borderColor,
-            width: isInFoundWord ? 2 : 1,
-          ),
+        decoration: const BoxDecoration(
+          color: Colors.transparent,
         ),
         child: Center(
           child: Text(
@@ -145,6 +132,7 @@ class _WordSearchGridState extends State<WordSearchGrid> {
             style: theme.textTheme.bodyLarge?.copyWith(
               color: textColor,
               fontWeight: isInFoundWord ? FontWeight.bold : FontWeight.normal,
+              fontSize: 18,
             ),
           ),
         ),
@@ -188,6 +176,11 @@ class _WordSearchGridState extends State<WordSearchGrid> {
         _dragEndRow = row;
         _dragEndCol = col;
       });
+      
+      // Update the selection in real-time
+      if (_dragStartRow != null && _dragStartCol != null) {
+        // This will be handled by the controller when the drag ends
+      }
     }
   }
 
@@ -201,12 +194,23 @@ class _WordSearchGridState extends State<WordSearchGrid> {
     // Submit selection if it's valid
     if (_dragStartRow != null && _dragStartCol != null && 
         _dragEndRow != null && _dragEndCol != null) {
-      widget.onCellTap(_dragStartRow!, _dragStartCol!);
+      // Create a proper selection from start to end
+      final startRow = _dragStartRow!;
+      final startCol = _dragStartCol!;
+      final endRow = _dragEndRow!;
+      final endCol = _dragEndCol!;
       
-      // Auto-submit after a short delay
-      Future.delayed(const Duration(milliseconds: 300), () {
-        widget.onSelectionComplete();
-      });
+      // Only submit if we have a meaningful selection (not just a single cell)
+      if (startRow != endRow || startCol != endCol) {
+        // Submit the word selection by calling onCellTap with the start position
+        // and then updating the selection to include the end position
+        widget.onCellTap(startRow, startCol);
+        
+        // Auto-submit after a short delay to allow the selection to be processed
+        Future.delayed(const Duration(milliseconds: 100), () {
+          widget.onSelectionComplete();
+        });
+      }
     }
     
     // Reset drag state
