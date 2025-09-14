@@ -136,7 +136,7 @@ class WordSearchGenerator {
     );
     
     final placedWords = <WordSearchWord>[];
-    final attempts = 0;
+    int attempts = 0;
     const maxAttempts = 1000;
     
     // Place words in the grid
@@ -146,6 +146,8 @@ class WordSearchGenerator {
       final placed = _placeWord(grid, word, placedWords, gridSize);
       if (placed != null) {
         placedWords.add(placed);
+      } else {
+        attempts++;
       }
     }
     
@@ -165,10 +167,13 @@ class WordSearchGenerator {
     int gridSize,
   ) {
     final directions = WordSearchDirection.values;
-    final maxAttempts = 50;
+    final maxAttempts = 200; // Increased attempts
     
+    // Try all directions and positions more systematically
     for (int attempt = 0; attempt < maxAttempts; attempt++) {
       final direction = directions[_random.nextInt(directions.length)];
+      
+      // Try different starting positions
       final startRow = _random.nextInt(gridSize);
       final startCol = _random.nextInt(gridSize);
       
