@@ -60,6 +60,11 @@ class _WordSearchPageState extends ConsumerState<WordSearchPage> {
                           onSelectionComplete: () {
                             ref.read(wordSearchControllerProvider.notifier).submitSelection();
                           },
+                          onRangeSelected: (sr, sc, er, ec) {
+                            // Authoritative validation with full coordinates
+                            ref.read(wordSearchControllerProvider.notifier)
+                               .submitWordSelection(sr, sc, er, ec);
+                          },
                         ),
                       ),
                       

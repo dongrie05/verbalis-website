@@ -7,6 +7,9 @@ class WordSearchGrid extends StatefulWidget {
   final List<WordSearchSelection> selections;
   final Function(int row, int col) onCellTap;
   final VoidCallback onSelectionComplete;
+  // New: callback with the full selected range (start -> end)
+  final Function(int startRow, int startCol, int endRow, int endCol)
+      onRangeSelected;
 
   const WordSearchGrid({
     super.key,
@@ -15,6 +18,7 @@ class WordSearchGrid extends StatefulWidget {
     required this.selections,
     required this.onCellTap,
     required this.onSelectionComplete,
+    required this.onRangeSelected,
   });
 
   @override
@@ -222,8 +226,8 @@ class _WordSearchGridState extends State<WordSearchGrid> {
         final wordIndex = _findWordIndex(selectedWord, startRow, startCol, endRow, endCol);
         
         if (wordIndex != -1 && !widget.foundWordIndexes.contains(wordIndex)) {
-          // Valid word found - FORCE SELECT IT IMMEDIATELY
-          _forceSelectWord(startRow, startCol, endRow, endCol);
+          // Report the full range to the controller/page for authoritative validation
+          widget.onRangeSelected(startRow, startCol, endRow, endCol);
         }
       }
     }
@@ -338,10 +342,9 @@ class _WordSearchGridState extends State<WordSearchGrid> {
         
         if (selectedWord.isNotEmpty) {
           final wordIndex = _findWordIndex(selectedWord, startRow, startCol, endRow, endCol);
-          
           if (wordIndex != -1 && !widget.foundWordIndexes.contains(wordIndex)) {
-            // Valid word found - FORCE SELECT IT
-            _forceSelectWord(startRow, startCol, endRow, endCol);
+            // Report the full range to the controller/page for authoritative validation
+            widget.onRangeSelected(startRow, startCol, endRow, endCol);
           }
         }
       }
