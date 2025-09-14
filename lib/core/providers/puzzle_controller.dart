@@ -374,20 +374,12 @@ class PuzzleController extends StateNotifier<AsyncValue<PuzzleState>> {
     // Mark level as completed (for visual feedback)
     final completed = s.copyWith(isCompleted: true);
     state = AsyncValue.data(completed);
-    print('DEBUG: Level marked as completed, starting delay for completion screen');
+    print('DEBUG: Level marked as completed, showing completion screen immediately');
     
-    // Show level completion screen after delay
-    _showLevelCompletionAfterDelay(s);
+    // Show level completion screen immediately
+    _showLevelCompletion(s);
   }
 
-  void _showLevelCompletionAfterDelay(PuzzleState s) {
-    // Wait 3 seconds before showing completion screen
-    print('DEBUG: Starting 3-second delay for level completion screen');
-    Future.delayed(const Duration(seconds: 3), () {
-      print('DEBUG: 3-second delay completed, showing level completion screen');
-      _showLevelCompletion(s);
-    });
-  }
 
   void _showLevelCompletion(PuzzleState s) {
     // This will be handled by the UI layer

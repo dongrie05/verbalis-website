@@ -181,17 +181,11 @@ class WordSearchController extends StateNotifier<AsyncValue<WordSearchState>> {
       // Mark level as completed (for visual feedback)
       state = AsyncValue.data(currentState.copyWith(isCompleted: true));
       
-      // Show level completion screen after delay
-      _showLevelCompletionAfterDelay();
-    });
-  }
-
-  void _showLevelCompletionAfterDelay() {
-    // Wait 5 seconds before showing completion screen
-    Future.delayed(const Duration(seconds: 5), () {
+      // Show level completion screen immediately
       _showLevelCompletion();
     });
   }
+
 
   void _showLevelCompletion() {
     state.whenData((currentState) {
