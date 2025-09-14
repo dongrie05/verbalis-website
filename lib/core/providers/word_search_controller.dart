@@ -350,6 +350,7 @@ class WordSearchController extends StateNotifier<AsyncValue<WordSearchState>> {
       // Check if the word matches (case insensitive)
       if (word.word.toUpperCase() == selectedWord.toUpperCase()) {
         // Check if the selection matches the word position (in any direction)
+        // Normalize both word and selection positions
         final wordStartRow = word.startRow < word.endRow ? word.startRow : word.endRow;
         final wordEndRow = word.startRow > word.endRow ? word.startRow : word.endRow;
         final wordStartCol = word.startCol < word.endCol ? word.startCol : word.endCol;
@@ -360,8 +361,15 @@ class WordSearchController extends StateNotifier<AsyncValue<WordSearchState>> {
         final selStartCol = selection.startCol < selection.endCol ? selection.startCol : selection.endCol;
         final selEndCol = selection.startCol > selection.endCol ? selection.startCol : selection.endCol;
         
+        // Check if the selection matches the word position
         if (wordStartRow == selStartRow && wordEndRow == selEndRow &&
             wordStartCol == selStartCol && wordEndCol == selEndCol) {
+          return i;
+        }
+        
+        // Also check if the selection is in the reverse direction
+        if (wordStartRow == selEndRow && wordEndRow == selStartRow &&
+            wordStartCol == selEndCol && wordEndCol == selStartCol) {
           return i;
         }
       }

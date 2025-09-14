@@ -224,7 +224,7 @@ class _WordSearchGridState extends State<WordSearchGrid> {
         widget.onCellTap(startRow, startCol);
         
         // Auto-submit after a short delay to allow the selection to be processed
-        Future.delayed(const Duration(milliseconds: 100), () {
+        Future.delayed(const Duration(milliseconds: 200), () {
           widget.onSelectionComplete();
         });
       }
