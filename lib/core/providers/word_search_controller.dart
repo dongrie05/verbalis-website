@@ -56,26 +56,6 @@ class WordSearchController extends StateNotifier<AsyncValue<WordSearchState>> {
     });
   }
 
-  void updateSelection(int startRow, int startCol, int endRow, int endCol) {
-    state.whenData((currentState) {
-      if (currentState.isCompleted) return;
-      
-      final newSelections = List<WordSearchSelection>.from(currentState.selections);
-      
-      if (newSelections.isNotEmpty) {
-        // Update the last selection with the complete range
-        newSelections[newSelections.length - 1] = WordSearchSelection(
-          startRow: startRow,
-          startCol: startCol,
-          endRow: endRow,
-          endCol: endCol,
-        );
-        
-        state = AsyncValue.data(currentState.copyWith(selections: newSelections));
-      }
-    });
-  }
-
   void selectWordRange(int startRow, int startCol, int endRow, int endCol) {
     state.whenData((currentState) {
       if (currentState.isCompleted) return;
@@ -136,6 +116,26 @@ class WordSearchController extends StateNotifier<AsyncValue<WordSearchState>> {
       ));
       
       state = AsyncValue.data(currentState.copyWith(selections: newSelections));
+    });
+  }
+
+  void updateSelection(int startRow, int startCol, int endRow, int endCol) {
+    state.whenData((currentState) {
+      if (currentState.isCompleted) return;
+      
+      final newSelections = List<WordSearchSelection>.from(currentState.selections);
+      
+      if (newSelections.isNotEmpty) {
+        // Update the last selection
+        newSelections[newSelections.length - 1] = WordSearchSelection(
+          startRow: startRow,
+          startCol: startCol,
+          endRow: endRow,
+          endCol: endCol,
+        );
+        
+        state = AsyncValue.data(currentState.copyWith(selections: newSelections));
+      }
     });
   }
 
@@ -370,12 +370,6 @@ class WordSearchController extends StateNotifier<AsyncValue<WordSearchState>> {
         // Also check if the selection is in the reverse direction
         if (wordStartRow == selEndRow && wordEndRow == selStartRow &&
             wordStartCol == selEndCol && wordEndCol == selStartCol) {
-          return i;
-        }
-        
-        // Check if the selection contains the word (more flexible matching)
-        if (selStartRow <= wordStartRow && selEndRow >= wordEndRow &&
-            selStartCol <= wordStartCol && selEndCol >= wordEndCol) {
           return i;
         }
       }

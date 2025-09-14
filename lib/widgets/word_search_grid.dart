@@ -195,12 +195,119 @@ class _WordSearchGridState extends State<WordSearchGrid> {
         _dragEndCol = adjustedCol;
       });
       
-      // Update the selection in real-time
+      // Update the selection in real-time and validate
       if (_dragStartRow != null && _dragStartCol != null) {
-        // Update the selection with the current end position
-        widget.onCellTap(_dragStartRow!, _dragStartCol!);
+        _validateCurrentSelection();
       }
     }
+  }
+
+  void _validateCurrentSelection() {
+    if (_dragStartRow == null || _dragStartCol == null || 
+        _dragEndRow == null || _dragEndCol == null) {
+      return;
+    }
+    
+    final startRow = _dragStartRow!;
+    final startCol = _dragStartCol!;
+    final endRow = _dragEndRow!;
+    final endCol = _dragEndCol!;
+    
+    // Only validate if we have a meaningful selection
+    if (startRow != endRow || startCol != endCol) {
+      final selectedWord = _getSelectedWord(startRow, startCol, endRow, endCol);
+      
+      if (selectedWord.isNotEmpty) {
+        // Check if this word matches any of the puzzle words
+        final wordIndex = _findWordIndex(selectedWord, startRow, startCol, endRow, endCol);
+        
+        if (wordIndex != -1 && !widget.foundWordIndexes.contains(wordIndex)) {
+          // Valid word found - submit it immediately
+          widget.onCellTap(startRow, startCol);
+          Future.delayed(const Duration(milliseconds: 100), () {
+            widget.onSelectionComplete();
+          });
+        }
+      }
+    }
+  }
+
+  String _getSelectedWord(int startRow, int startCol, int endRow, int endCol) {
+    // Determine direction
+    final rowDiff = endRow - startRow;
+    final colDiff = endCol - startCol;
+    
+    if (rowDiff == 0 && colDiff != 0) {
+      // Horizontal
+      final word = StringBuffer();
+      final start = colDiff > 0 ? startCol : endCol;
+      final end = colDiff > 0 ? endCol : startCol;
+      
+      for (int col = start; col <= end; col++) {
+        word.write(widget.puzzle.grid[startRow][col]);
+      }
+      return word.toString();
+    } else if (colDiff == 0 && rowDiff != 0) {
+      // Vertical
+      final word = StringBuffer();
+      final start = rowDiff > 0 ? startRow : endRow;
+      final end = rowDiff > 0 ? endRow : startRow;
+      
+      for (int row = start; row <= end; row++) {
+        word.write(widget.puzzle.grid[row][startCol]);
+      }
+      return word.toString();
+    } else if (rowDiff != 0 && colDiff != 0 && rowDiff.abs() == colDiff.abs()) {
+      // Diagonal
+      final word = StringBuffer();
+      final rowStep = rowDiff > 0 ? 1 : -1;
+      final colStep = colDiff > 0 ? 1 : -1;
+      
+      int row = startRow;
+      int col = startCol;
+      
+      while (row != endRow + rowStep && col != endCol + colStep) {
+        word.write(widget.puzzle.grid[row][col]);
+        row += rowStep;
+        col += colStep;
+      }
+      return word.toString();
+    }
+    
+    return '';
+  }
+
+  int _findWordIndex(String selectedWord, int startRow, int startCol, int endRow, int endCol) {
+    for (int i = 0; i < widget.puzzle.words.length; i++) {
+      final word = widget.puzzle.words[i];
+      
+      // Check if the word matches (case insensitive)
+      if (word.word.toUpperCase() == selectedWord.toUpperCase()) {
+        // Check if the selection matches the word position (in any direction)
+        final wordStartRow = word.startRow < word.endRow ? word.startRow : word.endRow;
+        final wordEndRow = word.startRow > word.endRow ? word.startRow : word.endRow;
+        final wordStartCol = word.startCol < word.endCol ? word.startCol : word.endCol;
+        final wordEndCol = word.startCol > word.endCol ? word.startCol : word.endCol;
+        
+        final selStartRow = startRow < endRow ? startRow : endRow;
+        final selEndRow = startRow > endRow ? startRow : endRow;
+        final selStartCol = startCol < endCol ? startCol : endCol;
+        final selEndCol = startCol > endCol ? startCol : endCol;
+        
+        // Check if the selection matches the word position
+        if (wordStartRow == selStartRow && wordEndRow == selEndRow &&
+            wordStartCol == selStartCol && wordEndCol == selEndCol) {
+          return i;
+        }
+        
+        // Also check if the selection is in the reverse direction
+        if (wordStartRow == selEndRow && wordEndRow == selStartRow &&
+            wordStartCol == selEndCol && wordEndCol == selStartCol) {
+          return i;
+        }
+      }
+    }
+    return -1;
   }
 
   void _onPanEnd(DragEndDetails details) {
@@ -225,7 +332,7 @@ class _WordSearchGridState extends State<WordSearchGrid> {
         widget.onCellTap(startRow, startCol);
         
         // Auto-submit after a short delay to allow the selection to be processed
-        Future.delayed(const Duration(milliseconds: 150), () {
+        Future.delayed(const Duration(milliseconds: 200), () {
           widget.onSelectionComplete();
         });
       }
