@@ -79,7 +79,6 @@ class _DailyPageState extends ConsumerState<DailyPage> {
   Widget _buildHeader(BuildContext context, AppLocalizations t, PuzzleState state) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final settings = ref.watch(settingsProvider);
     
     return Container(
       padding: const EdgeInsets.all(16),
@@ -122,7 +121,7 @@ class _DailyPageState extends ConsumerState<DailyPage> {
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(
-              '${t.level} ${settings.currentLevel}',
+              '${t.level} ${_extractLevelFromId(state.puzzle.id)}',
               style: TextStyle(
                 color: colorScheme.onPrimary,
                 fontWeight: FontWeight.bold,
@@ -373,9 +372,13 @@ class _DailyPageState extends ConsumerState<DailyPage> {
     );
   }
 
-
-
-
+  int _extractLevelFromId(String puzzleId) {
+    final levelMatch = RegExp(r'level-(\d+)').firstMatch(puzzleId);
+    if (levelMatch != null) {
+      return int.parse(levelMatch.group(1)!);
+    }
+    return 1; // Default level if not found
+  }
 }
 
 

@@ -1,9 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+
 import 'package:verbalis/core/models/group.dart';
 import 'package:verbalis/core/models/history_entry.dart';
 import 'package:verbalis/core/models/puzzle.dart';
 import 'package:verbalis/core/models/puzzle_state.dart';
+import 'package:verbalis/core/providers/settings_controller.dart';
 import 'package:verbalis/core/repositories/puzzle_repository.dart';
 import 'package:verbalis/core/services/share_service.dart';
 import 'package:verbalis/core/usecases/check_guess.dart';
@@ -30,9 +32,10 @@ final shareServiceProvider = Provider<ShareService>((ref) {
 });
 
 class PuzzleController extends StateNotifier<AsyncValue<PuzzleState>> {
-  PuzzleController(this._repo) : super(const AsyncValue.loading());
+  PuzzleController(this._repo, this._ref) : super(const AsyncValue.loading());
 
   final PuzzleRepository _repo;
+  final Ref _ref;
 
   Future<void> loadDaily(DateTime now) async {
     state = const AsyncValue.loading();
@@ -341,6 +344,17 @@ class PuzzleController extends StateNotifier<AsyncValue<PuzzleState>> {
       completed: true,
     ));
     
+    // Update current level in settings
+    final levelMatch = RegExp(r'level-(\d+)').firstMatch(s.puzzle.id);
+    if (levelMatch != null) {
+      final currentLevel = int.parse(levelMatch.group(1)!);
+      final nextLevel = currentLevel + 1;
+      _ref.read(settingsProvider.notifier).setCurrentLevel(nextLevel);
+    }
+    
+    // Wait 5 seconds before showing completion screen
+    await Future.delayed(const Duration(seconds: 5));
+    
     // Show level completion screen
     _showLevelCompletion(s);
   }
@@ -369,6 +383,7 @@ class PuzzleController extends StateNotifier<AsyncValue<PuzzleState>> {
         final currentLevel = int.parse(levelMatch.group(1)!);
         final nextLevel = currentLevel + 1;
         await loadLevel(nextLevel);
+        // Level is already updated in settings by _finishPuzzle
       }
     }
   }
@@ -470,7 +485,7 @@ class PuzzleController extends StateNotifier<AsyncValue<PuzzleState>> {
 final puzzleControllerProvider =
     StateNotifierProvider<PuzzleController, AsyncValue<PuzzleState>>((ref) {
   final repo = ref.watch(puzzleRepositoryProvider);
-  return PuzzleController(repo);
+  return PuzzleController(repo, ref);
 });
 
 

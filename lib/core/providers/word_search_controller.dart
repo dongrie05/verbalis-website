@@ -112,7 +112,7 @@ class WordSearchController extends StateNotifier<AsyncValue<WordSearchState>> {
         ));
         
         if (isCompleted) {
-          _showLevelCompletion();
+          _finishLevel();
         }
       } else {
         // Wrong word
@@ -162,15 +162,26 @@ class WordSearchController extends StateNotifier<AsyncValue<WordSearchState>> {
     state.whenData((currentState) async {
       final nextLevel = currentState.puzzle.level + 1;
       await loadLevel(nextLevel);
-      
-      // Update current level in settings
-      _ref.read(settingsProvider.notifier).setCurrentLevel(nextLevel);
+      // Level is already updated in settings by _finishLevel
     });
   }
 
   void hideLevelCompletion() {
     state.whenData((currentState) {
       state = AsyncValue.data(currentState.copyWith(showLevelCompletion: false));
+    });
+  }
+
+  Future<void> _finishLevel() async {
+    // Update current level in settings
+    state.whenData((currentState) async {
+      final nextLevel = currentState.puzzle.level + 1;
+      _ref.read(settingsProvider.notifier).setCurrentLevel(nextLevel);
+      
+      // Wait 5 seconds before showing completion screen
+      await Future.delayed(const Duration(seconds: 5));
+      
+      _showLevelCompletion();
     });
   }
 
