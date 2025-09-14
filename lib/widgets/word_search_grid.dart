@@ -115,9 +115,9 @@ class _WordSearchGridState extends State<WordSearchGrid> {
     Color textColor;
     
     if (isInFoundWord) {
-      textColor = colorScheme.primary;
+      textColor = Colors.white; // White text for found words
     } else if (isInDragSelection) {
-      textColor = colorScheme.onPrimaryContainer;
+      textColor = Colors.white; // White text for drag selection
     } else {
       textColor = colorScheme.onSurface;
     }
@@ -135,7 +135,7 @@ class _WordSearchGridState extends State<WordSearchGrid> {
             letter,
             style: theme.textTheme.bodyLarge?.copyWith(
               color: textColor,
-              fontWeight: isInFoundWord ? FontWeight.bold : FontWeight.normal,
+              fontWeight: (isInFoundWord || isInDragSelection) ? FontWeight.bold : FontWeight.normal,
               fontSize: 18,
             ),
           ),
@@ -483,18 +483,19 @@ class WordSearchPainter extends CustomPainter {
     double padding,
     Color color,
   ) {
-    // Draw a much thicker background line for better visibility
+    // Draw an even thicker background line for maximum visibility
     final backgroundPaint = Paint()
-      ..color = color.withValues(alpha: 0.4)
-      ..strokeWidth = 28.0  // Increased from 20.0
+      ..color = color.withValues(alpha: 0.5)
+      ..strokeWidth = 35.0  // Even thicker background
       ..strokeCap = StrokeCap.round;
 
-    // Draw the main selection line - much thicker and more aesthetic
+    // Draw the main selection line - extremely thick and centered
     final paint = Paint()
       ..color = color
-      ..strokeWidth = 22.0  // Increased from 16.0 for better aesthetics
+      ..strokeWidth = 28.0  // Much thicker main line
       ..strokeCap = StrokeCap.round;
 
+    // Perfectly center the line on the letters
     final startX = padding + startCol * cellSize + cellSize / 2;
     final startY = padding + startRow * cellSize + cellSize / 2;
     final endX = padding + endCol * cellSize + cellSize / 2;
