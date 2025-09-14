@@ -123,8 +123,8 @@ class HomePage extends ConsumerWidget {
                       SizedBox(
                         width: double.infinity,
                         child: FilledButton.icon(
-                          onPressed: () => context.go('/daily'),
-                          icon: const Icon(Icons.play_arrow),
+                          onPressed: () => context.go('/calendar'),
+                          icon: const Icon(Icons.calendar_today),
                           label: Text(t.open),
                           style: FilledButton.styleFrom(
                             backgroundColor: colorScheme.primary,
@@ -142,29 +142,36 @@ class HomePage extends ConsumerWidget {
                 
                 const SizedBox(height: 32),
                 
-                // Botão de modo de jogo
-                SizedBox(
-                  width: double.infinity,
-                  child: _GameModeButton(
-                    title: 'Sopa de Letras',
-                    icon: Icons.grid_view,
-                    isSelected: true,
-                    onTap: () => context.go('/wordsearch'),
-                  ),
-                ),
-                
-                const SizedBox(height: 32),
-                
-                // Botão de continuar
+                // Botão de continuar nível
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton.icon(
-                    onPressed: () => context.go('/wordsearch'),
+                    onPressed: () => context.go('/daily'),
                     icon: const Icon(Icons.play_circle_outline),
                     label: Text('${t.continueLevel} ${settings.currentLevel}'),
                     style: FilledButton.styleFrom(
                       backgroundColor: colorScheme.primary,
                       foregroundColor: colorScheme.onPrimary,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                ),
+                
+                const SizedBox(height: 16),
+                
+                // Botão Sopa de Letras
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () => context.go('/wordsearch'),
+                    icon: const Icon(Icons.grid_view),
+                    label: const Text('Sopa de Letras'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: colorScheme.primary,
+                      side: BorderSide(color: colorScheme.primary),
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -220,72 +227,5 @@ class HomePage extends ConsumerWidget {
   }
 }
 
-class _GameModeButton extends StatelessWidget {
-  final String title;
-  final IconData icon;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  const _GameModeButton({
-    required this.title,
-    required this.icon,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
-        decoration: BoxDecoration(
-          color: isSelected 
-              ? colorScheme.surface 
-              : colorScheme.primaryContainer.withValues(alpha: 0.3),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isSelected 
-                ? colorScheme.primary 
-                : colorScheme.primary.withValues(alpha: 0.3),
-            width: isSelected ? 2 : 1,
-          ),
-          boxShadow: isSelected ? [
-            BoxShadow(
-              color: colorScheme.primary.withValues(alpha: 0.2),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ] : null,
-        ),
-        child: Column(
-          children: [
-            Icon(
-              icon,
-              color: isSelected 
-                  ? colorScheme.primary 
-                  : colorScheme.onPrimaryContainer,
-              size: 24,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              title,
-              style: theme.textTheme.labelLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: isSelected 
-                    ? colorScheme.primary 
-                    : colorScheme.onPrimaryContainer,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
 
 
