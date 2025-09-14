@@ -11,6 +11,7 @@ class PuzzleState {
   final List<List<String>> dragZones;
   final List<String> wordGrid; // Grid of words that can be reordered
   final bool showLevelCompletion;
+  final bool isCompleted;
 
   const PuzzleState({
     required this.puzzle,
@@ -22,6 +23,7 @@ class PuzzleState {
     this.dragZones = const [[], [], [], []],
     required this.wordGrid,
     this.showLevelCompletion = false,
+    this.isCompleted = false,
   });
 
   List<Group> get resolvedGroups {
@@ -37,6 +39,7 @@ class PuzzleState {
     List<List<String>>? dragZones,
     List<String>? wordGrid,
     bool? showLevelCompletion,
+    bool? isCompleted,
   }) {
     return PuzzleState(
       puzzle: puzzle,
@@ -49,6 +52,7 @@ class PuzzleState {
       dragZones: dragZones ?? this.dragZones,
       wordGrid: wordGrid ?? this.wordGrid,
       showLevelCompletion: showLevelCompletion ?? this.showLevelCompletion,
+      isCompleted: isCompleted ?? this.isCompleted,
     );
   }
 }

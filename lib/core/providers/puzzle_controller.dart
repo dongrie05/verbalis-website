@@ -352,11 +352,19 @@ class PuzzleController extends StateNotifier<AsyncValue<PuzzleState>> {
       _ref.read(settingsProvider.notifier).setCurrentLevel(nextLevel);
     }
     
-    // Wait 5 seconds before showing completion screen
-    await Future.delayed(const Duration(seconds: 5));
+    // Mark level as completed (for visual feedback)
+    final completed = s.copyWith(isCompleted: true);
+    state = AsyncValue.data(completed);
     
-    // Show level completion screen
-    _showLevelCompletion(s);
+    // Show level completion screen after delay
+    _showLevelCompletionAfterDelay(s);
+  }
+
+  void _showLevelCompletionAfterDelay(PuzzleState s) {
+    // Wait 5 seconds before showing completion screen
+    Future.delayed(const Duration(seconds: 5), () {
+      _showLevelCompletion(s);
+    });
   }
 
   void _showLevelCompletion(PuzzleState s) {

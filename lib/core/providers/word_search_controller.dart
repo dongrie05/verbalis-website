@@ -178,9 +178,17 @@ class WordSearchController extends StateNotifier<AsyncValue<WordSearchState>> {
       final nextLevel = currentState.puzzle.level + 1;
       _ref.read(settingsProvider.notifier).setCurrentLevel(nextLevel);
       
-      // Wait 5 seconds before showing completion screen
-      await Future.delayed(const Duration(seconds: 5));
+      // Mark level as completed (for visual feedback)
+      state = AsyncValue.data(currentState.copyWith(isCompleted: true));
       
+      // Show level completion screen after delay
+      _showLevelCompletionAfterDelay();
+    });
+  }
+
+  void _showLevelCompletionAfterDelay() {
+    // Wait 5 seconds before showing completion screen
+    Future.delayed(const Duration(seconds: 5), () {
       _showLevelCompletion();
     });
   }
