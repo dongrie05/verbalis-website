@@ -495,41 +495,28 @@ class WordSearchPainter extends CustomPainter {
       ..strokeWidth = 28.0  // Much thicker main line
       ..strokeCap = StrokeCap.round;
 
-    // Perfectly center the line on the letters and extend beyond cell boundaries
+    // Perfectly center the line on the letters
     final startX = padding + startCol * cellSize + cellSize / 2;
     final startY = padding + startRow * cellSize + cellSize / 2;
     final endX = padding + endCol * cellSize + cellSize / 2;
     final endY = padding + endRow * cellSize + cellSize / 2;
-    
-    // Extend the line beyond the cell boundaries for better coverage
-    final cellCenterOffset = cellSize * 0.6; // Extend 60% of cell size beyond center
-    
-    // Calculate direction vector for extension
-    final deltaX = endX - startX;
-    final deltaY = endY - startY;
-    final length = (deltaX * deltaX + deltaY * deltaY).sqrt();
-    
-    // Normalize and extend
-    final extendX = length > 0 ? (deltaX / length) * cellCenterOffset : 0;
-    final extendY = length > 0 ? (deltaY / length) * cellCenterOffset : 0;
-    
-    // Extended start and end points
-    final extendedStartX = startX - extendX;
-    final extendedStartY = startY - extendY;
-    final extendedEndX = endX + extendX;
-    final extendedEndY = endY + extendY;
 
-    // Draw background line first with extended length
+    // Extend line up and down for better coverage
+    final extendAmount = cellSize * 0.3; // 30% of cell size extension
+    final extendedStartY = startY - extendAmount;
+    final extendedEndY = endY + extendAmount;
+
+    // Draw background line first with extension
     canvas.drawLine(
-      Offset(extendedStartX, extendedStartY),
-      Offset(extendedEndX, extendedEndY),
+      Offset(startX, extendedStartY),
+      Offset(endX, extendedEndY),
       backgroundPaint,
     );
 
-    // Draw main line on top with extended length
+    // Draw main line on top with extension
     canvas.drawLine(
-      Offset(extendedStartX, extendedStartY),
-      Offset(extendedEndX, extendedEndY),
+      Offset(startX, extendedStartY),
+      Offset(endX, extendedEndY),
       paint,
     );
   }
