@@ -218,9 +218,7 @@ class PuzzleController extends StateNotifier<AsyncValue<PuzzleState>> {
       );
       state = AsyncValue.data(updated);
       _persistProgress(updated);
-      print('DEBUG: Resolved groups: ${resolved.length}/4');
       if (resolved.length >= 4) {
-        print('DEBUG: All 4 groups resolved, calling _finishPuzzle');
         _finishPuzzle(updated);
       }
     } else if (result.status == CheckStatus.wrong) {
@@ -332,7 +330,6 @@ class PuzzleController extends StateNotifier<AsyncValue<PuzzleState>> {
   }
 
   Future<void> _finishPuzzle(PuzzleState s) async {
-    print('DEBUG: _finishPuzzle called');
     final existing = _repo.getProgress(s.puzzle.id);
     final start = existing?.startTime ?? DateTime.now();
     final duration = DateTime.now().difference(start).inSeconds;
@@ -354,14 +351,12 @@ class PuzzleController extends StateNotifier<AsyncValue<PuzzleState>> {
     if (levelMatch != null) {
       final currentLevel = int.parse(levelMatch.group(1)!);
       final nextLevel = currentLevel + 1;
-      print('DEBUG: Updating level from $currentLevel to $nextLevel');
       _ref.read(settingsProvider.notifier).setCurrentLevel(nextLevel);
     }
     
     // Mark level as completed (for visual feedback)
     final completed = s.copyWith(isCompleted: true);
     state = AsyncValue.data(completed);
-    print('DEBUG: Level marked as completed, starting delay for completion screen');
     
     // Show level completion screen after delay
     _showLevelCompletionAfterDelay(s);
@@ -369,9 +364,7 @@ class PuzzleController extends StateNotifier<AsyncValue<PuzzleState>> {
 
   void _showLevelCompletionAfterDelay(PuzzleState s) {
     // Wait 5 seconds before showing completion screen
-    print('DEBUG: Starting 5-second delay for level completion screen');
     Future.delayed(const Duration(seconds: 5), () {
-      print('DEBUG: 5-second delay completed, showing level completion screen');
       _showLevelCompletion(s);
     });
   }
@@ -379,7 +372,6 @@ class PuzzleController extends StateNotifier<AsyncValue<PuzzleState>> {
   void _showLevelCompletion(PuzzleState s) {
     // This will be handled by the UI layer
     // The state will include a flag to show completion screen
-    print('DEBUG: Setting showLevelCompletion to true');
     final updated = s.copyWith(showLevelCompletion: true);
     state = AsyncValue.data(updated);
   }
@@ -393,7 +385,6 @@ class PuzzleController extends StateNotifier<AsyncValue<PuzzleState>> {
   }
 
   Future<void> nextLevel() async {
-    print('DEBUG: nextLevel called');
     final current = state.value;
     if (current != null) {
       // Extract level number from puzzle ID
@@ -401,7 +392,6 @@ class PuzzleController extends StateNotifier<AsyncValue<PuzzleState>> {
       if (levelMatch != null) {
         final currentLevel = int.parse(levelMatch.group(1)!);
         final nextLevel = currentLevel + 1;
-        print('DEBUG: Loading next level: $nextLevel');
         await loadLevel(nextLevel);
         // Level is already updated in settings by _finishPuzzle
       }
