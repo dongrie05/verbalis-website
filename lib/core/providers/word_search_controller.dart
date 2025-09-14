@@ -56,6 +56,44 @@ class WordSearchController extends StateNotifier<AsyncValue<WordSearchState>> {
     });
   }
 
+  void updateSelection(int startRow, int startCol, int endRow, int endCol) {
+    state.whenData((currentState) {
+      if (currentState.isCompleted) return;
+      
+      final newSelections = List<WordSearchSelection>.from(currentState.selections);
+      
+      if (newSelections.isNotEmpty) {
+        // Update the last selection with the end position
+        newSelections[newSelections.length - 1] = WordSearchSelection(
+          startRow: startRow,
+          startCol: startCol,
+          endRow: endRow,
+          endCol: endCol,
+        );
+        
+        state = AsyncValue.data(currentState.copyWith(selections: newSelections));
+      }
+    });
+  }
+
+  void selectWordRange(int startRow, int startCol, int endRow, int endCol) {
+    state.whenData((currentState) {
+      if (currentState.isCompleted) return;
+      
+      final newSelections = List<WordSearchSelection>.from(currentState.selections);
+      
+      // Add the word selection
+      newSelections.add(WordSearchSelection(
+        startRow: startRow,
+        startCol: startCol,
+        endRow: endRow,
+        endCol: endCol,
+      ));
+      
+      state = AsyncValue.data(currentState.copyWith(selections: newSelections));
+    });
+  }
+
   void selectCellWithEnd(int startRow, int startCol, int endRow, int endCol) {
     state.whenData((currentState) {
       if (currentState.isCompleted) return;
@@ -101,25 +139,6 @@ class WordSearchController extends StateNotifier<AsyncValue<WordSearchState>> {
     });
   }
 
-  void updateSelection(int startRow, int startCol, int endRow, int endCol) {
-    state.whenData((currentState) {
-      if (currentState.isCompleted) return;
-      
-      final newSelections = List<WordSearchSelection>.from(currentState.selections);
-      
-      if (newSelections.isNotEmpty) {
-        // Update the last selection
-        newSelections[newSelections.length - 1] = WordSearchSelection(
-          startRow: startRow,
-          startCol: startCol,
-          endRow: endRow,
-          endCol: endCol,
-        );
-        
-        state = AsyncValue.data(currentState.copyWith(selections: newSelections));
-      }
-    });
-  }
 
   void clearSelection() {
     state.whenData((currentState) {

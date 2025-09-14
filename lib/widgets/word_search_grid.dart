@@ -197,7 +197,8 @@ class _WordSearchGridState extends State<WordSearchGrid> {
       
       // Update the selection in real-time
       if (_dragStartRow != null && _dragStartCol != null) {
-        // This will be handled by the controller when the drag ends
+        // Update the selection with the current end position
+        widget.onCellTap(_dragStartRow!, _dragStartCol!);
       }
     }
   }
@@ -215,20 +216,14 @@ class _WordSearchGridState extends State<WordSearchGrid> {
       // Create a proper selection from start to end
       final startRow = _dragStartRow!;
       final startCol = _dragStartCol!;
-      final endRow = _dragEndRow!;
-      final endCol = _dragEndCol!;
       
-      // Only submit if we have a meaningful selection (not just a single cell)
-      if (startRow != endRow || startCol != endCol) {
-        // Submit the word selection by calling onCellTap with the start position
-        // and then updating the selection to include the end position
-        widget.onCellTap(startRow, startCol);
-        
-        // Auto-submit after a short delay to allow the selection to be processed
-        Future.delayed(const Duration(milliseconds: 100), () {
-          widget.onSelectionComplete();
-        });
-      }
+      // Submit the word selection by calling onCellTap with the start position
+      widget.onCellTap(startRow, startCol);
+      
+      // Auto-submit after a short delay to allow the selection to be processed
+      Future.delayed(const Duration(milliseconds: 200), () {
+        widget.onSelectionComplete();
+      });
     }
     
     // Reset drag state
@@ -366,14 +361,35 @@ class WordSearchPainter extends CustomPainter {
   ) {
     final paint = Paint()
       ..color = color
-      ..strokeWidth = 12.0  // Increased from 8.0 to 12.0
+      ..strokeWidth = 16.0  // Increased to 16.0 for better visibility
       ..strokeCap = StrokeCap.round;
 
+    // Calculate positions to center the line on the letters
     final startX = padding + startCol * cellSize + cellSize / 2;
     final startY = padding + startRow * cellSize + cellSize / 2;
     final endX = padding + endCol * cellSize + cellSize / 2;
     final endY = padding + endRow * cellSize + cellSize / 2;
 
+    // Draw the main selection line
+    canvas.drawLine(
+      Offset(startX, startY),
+      Offset(endX, endY),
+      paint,
+    );
+
+    // Draw a slightly thicker background line for better visibility
+    final backgroundPaint = Paint()
+      ..color = color.withValues(alpha: 0.3)
+      ..strokeWidth = 20.0
+      ..strokeCap = StrokeCap.round;
+
+    canvas.drawLine(
+      Offset(startX, startY),
+      Offset(endX, endY),
+      backgroundPaint,
+    );
+
+    // Draw the main line on top
     canvas.drawLine(
       Offset(startX, startY),
       Offset(endX, endY),
