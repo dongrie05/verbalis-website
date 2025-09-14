@@ -197,7 +197,8 @@ class _WordSearchGridState extends State<WordSearchGrid> {
       
       // Update the selection in real-time
       if (_dragStartRow != null && _dragStartCol != null) {
-        // This will be handled by the controller when the drag ends
+        // Update the selection with the current end position
+        widget.onCellTap(_dragStartRow!, _dragStartCol!);
       }
     }
   }
@@ -224,7 +225,7 @@ class _WordSearchGridState extends State<WordSearchGrid> {
         widget.onCellTap(startRow, startCol);
         
         // Auto-submit after a short delay to allow the selection to be processed
-        Future.delayed(const Duration(milliseconds: 200), () {
+        Future.delayed(const Duration(milliseconds: 300), () {
           widget.onSelectionComplete();
         });
       }

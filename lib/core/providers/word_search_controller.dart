@@ -56,6 +56,26 @@ class WordSearchController extends StateNotifier<AsyncValue<WordSearchState>> {
     });
   }
 
+  void updateSelection(int startRow, int startCol, int endRow, int endCol) {
+    state.whenData((currentState) {
+      if (currentState.isCompleted) return;
+      
+      final newSelections = List<WordSearchSelection>.from(currentState.selections);
+      
+      if (newSelections.isNotEmpty) {
+        // Update the last selection
+        newSelections[newSelections.length - 1] = WordSearchSelection(
+          startRow: startRow,
+          startCol: startCol,
+          endRow: endRow,
+          endCol: endCol,
+        );
+        
+        state = AsyncValue.data(currentState.copyWith(selections: newSelections));
+      }
+    });
+  }
+
   void selectWordRange(int startRow, int startCol, int endRow, int endCol) {
     state.whenData((currentState) {
       if (currentState.isCompleted) return;
