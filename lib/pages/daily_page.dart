@@ -50,9 +50,11 @@ class _DailyPageState extends ConsumerState<DailyPage> {
           child: state.when(
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (e, _) => Center(child: Text('Erro: $e')),
-            data: (s) => s.showLevelCompletion
-                ? _buildLevelCompletionScreen(context, s)
-                : Column(
+            data: (s) {
+              print('DEBUG: UI - showLevelCompletion: ${s.showLevelCompletion}');
+              return s.showLevelCompletion
+                  ? _buildLevelCompletionScreen(context, s)
+                  : Column(
                     children: [
                       // Header com progresso, dicas e menu
                       _buildHeader(context, t, s),
@@ -70,7 +72,8 @@ class _DailyPageState extends ConsumerState<DailyPage> {
                       // Ad banner space
                       _buildAdBanner(context),
                     ],
-                  ),
+                  );
+            },
           ),
         ),
       ),
