@@ -63,6 +63,7 @@ class _DailyPageState extends ConsumerState<DailyPage> {
                           words: s.wordGrid,
                           resolvedGroupIndexes: s.resolvedGroupIndexes,
                           groups: s.groups,
+                          isCompleted: s.isCompleted,
                         ),
                       ),
                       

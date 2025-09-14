@@ -7,12 +7,14 @@ class WordGrid extends ConsumerWidget {
   final List<String> words;
   final List<int> resolvedGroupIndexes;
   final List<Group> groups;
+  final bool isCompleted;
 
   const WordGrid({
     super.key,
     required this.words,
     required this.resolvedGroupIndexes,
     required this.groups,
+    this.isCompleted = false,
   });
 
   @override
@@ -24,23 +26,63 @@ class WordGrid extends ConsumerWidget {
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: colorScheme.surface,
+        color: isCompleted 
+            ? colorScheme.primaryContainer.withValues(alpha: 0.3)
+            : colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: colorScheme.outline.withValues(alpha: 0.3),
+          color: isCompleted 
+              ? colorScheme.primary
+              : colorScheme.outline.withValues(alpha: 0.3),
+          width: isCompleted ? 2 : 1,
         ),
+        boxShadow: isCompleted ? [
+          BoxShadow(
+            color: colorScheme.primary.withValues(alpha: 0.3),
+            blurRadius: 8,
+            spreadRadius: 2,
+          ),
+        ] : null,
       ),
       child: Column(
         children: [
-          // Instructions
-          Text(
-            'Arraste as palavras para organizar em linhas de 4',
-            style: theme.textTheme.titleMedium?.copyWith(
-              color: colorScheme.onSurface,
-              fontWeight: FontWeight.w600,
+          // Level completed message or instructions
+          if (isCompleted)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              margin: const EdgeInsets.only(bottom: 8),
+              decoration: BoxDecoration(
+                color: colorScheme.primary,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.check_circle,
+                    color: colorScheme.onPrimary,
+                    size: 20,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Nível Completado!',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: colorScheme.onPrimary,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+            )
+          else
+            Text(
+              'Arraste as palavras para organizar em linhas de 4',
+              style: theme.textTheme.titleMedium?.copyWith(
+                color: colorScheme.onSurface,
+                fontWeight: FontWeight.w600,
+              ),
+              textAlign: TextAlign.center,
             ),
-            textAlign: TextAlign.center,
-          ),
           const SizedBox(height: 16),
           
           // Grid of words (6 rows x 4 columns) with category labels
