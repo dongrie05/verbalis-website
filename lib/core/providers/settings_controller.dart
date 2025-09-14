@@ -10,7 +10,9 @@ class SettingsState {
   final Locale currentLocale;
   final bool isDarkMode;
   final double textScale;
+  // Connections game progress (legacy field used by Connections)
   final int currentLevel;
+  // Word Search game progress (kept separate to avoid mixing)
   final int wordSearchLevel;
 
   const SettingsState({
@@ -63,7 +65,7 @@ class SettingsController extends StateNotifier<SettingsState> {
   static const String _darkModeKey = 'dark_mode';
   static const String _textScaleKey = 'text_scale';
   static const String _currentLevelKey = 'current_level';
-  static const String _wsCurrentLevelKey = 'ws_current_level';
+  static const String _wordSearchLevelKey = 'word_search_level';
 
   Future<void> _loadSettings() async {
     final prefs = await SharedPreferences.getInstance();
@@ -76,8 +78,7 @@ class SettingsController extends StateNotifier<SettingsState> {
     final isDarkMode = prefs.getBool(_darkModeKey) ?? false;
     final textScale = prefs.getDouble(_textScaleKey) ?? 1.0;
     final currentLevel = prefs.getInt(_currentLevelKey) ?? 1;
-    // Word Search level stored separately; fallback to currentLevel for backward compatibility
-    final wordSearchLevel = prefs.getInt(_wsCurrentLevelKey) ?? currentLevel;
+    final wordSearchLevel = prefs.getInt(_wordSearchLevelKey) ?? 1;
 
     final locale = Locale(
       localeCode.split('_')[0],
@@ -149,10 +150,10 @@ class SettingsController extends StateNotifier<SettingsState> {
     await setCurrentLevel(state.currentLevel + 1);
   }
 
-  // Word Search specific level controls
+  // Word Search specific progress
   Future<void> setWordSearchLevel(int level) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt(_wsCurrentLevelKey, level);
+    await prefs.setInt(_wordSearchLevelKey, level);
     state = state.copyWith(wordSearchLevel: level);
   }
 
