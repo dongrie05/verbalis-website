@@ -18,7 +18,7 @@ class WordSearchController extends StateNotifier<AsyncValue<WordSearchState>> {
   Future<void> _loadCurrentLevel() async {
     try {
       final settings = _ref.read(settingsProvider);
-      final currentLevel = settings.currentLevel;
+      final currentLevel = settings.wordSearchLevel;
       await loadLevel(currentLevel);
     } catch (e) {
       state = AsyncValue.error(e, StackTrace.current);
@@ -308,7 +308,8 @@ class WordSearchController extends StateNotifier<AsyncValue<WordSearchState>> {
     state.whenData((currentState) async {
       final nextLevel = currentState.puzzle.level + 1;
       await loadLevel(nextLevel);
-      // Level is already updated in settings by _finishLevel
+      // Word search level tracking is separate
+      _ref.read(settingsProvider.notifier).setWordSearchLevel(nextLevel);
     });
   }
 
@@ -322,10 +323,10 @@ class WordSearchController extends StateNotifier<AsyncValue<WordSearchState>> {
     // Update current level in settings
     state.whenData((currentState) async {
       final nextLevel = currentState.puzzle.level + 1;
-      _ref.read(settingsProvider.notifier).setCurrentLevel(nextLevel);
+      _ref.read(settingsProvider.notifier).setWordSearchLevel(nextLevel);
       
-      // Wait 5 seconds before showing completion screen
-      await Future.delayed(const Duration(seconds: 5));
+      // Shorter, smoother delay to show last word highlight
+      await Future.delayed(const Duration(milliseconds: 1200));
       
       _showLevelCompletion();
     });

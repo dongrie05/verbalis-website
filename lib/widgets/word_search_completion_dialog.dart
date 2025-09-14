@@ -65,9 +65,9 @@ class WordSearchCompletionDialog extends ConsumerWidget {
                 
                 const SizedBox(height: 32),
                 
-                // Stage completed text
+                // Word Search completed text
                 Text(
-                  'Nível $currentLevel concluído!',
+                  'Sopa de Letras concluída! (Nível $currentLevel)',
                   style: theme.textTheme.headlineMedium?.copyWith(
                     color: colorScheme.onSurface,
                     fontWeight: FontWeight.bold,
@@ -88,7 +88,7 @@ class WordSearchCompletionDialog extends ConsumerWidget {
                 // Action buttons
                 Column(
                   children: [
-                    // Next level button
+                    // Another word search button
                     SizedBox(
                       width: double.infinity,
                       child: FilledButton(
@@ -96,7 +96,7 @@ class WordSearchCompletionDialog extends ConsumerWidget {
                           ref.read(wordSearchControllerProvider.notifier).hideLevelCompletion();
                           ref.read(wordSearchControllerProvider.notifier).nextLevel();
                           // Update current level in settings
-                          ref.read(settingsProvider.notifier).setCurrentLevel(nextLevel);
+                          ref.read(settingsProvider.notifier).setWordSearchLevel(nextLevel);
                         },
                         style: FilledButton.styleFrom(
                           backgroundColor: colorScheme.primary,
@@ -107,7 +107,7 @@ class WordSearchCompletionDialog extends ConsumerWidget {
                           ),
                         ),
                         child: Text(
-                          'PRÓXIMO NÍVEL $nextLevel',
+                          'OUTRA SOPA DE LETRAS (Nível $nextLevel)',
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,

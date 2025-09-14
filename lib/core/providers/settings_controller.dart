@@ -11,6 +11,7 @@ class SettingsState {
   final bool isDarkMode;
   final double textScale;
   final int currentLevel;
+  final int wordSearchLevel;
 
   const SettingsState({
     this.musicEnabled = true,
@@ -21,6 +22,7 @@ class SettingsState {
     this.isDarkMode = false,
     this.textScale = 1.0,
     this.currentLevel = 1,
+    this.wordSearchLevel = 1,
   });
 
   SettingsState copyWith({
@@ -32,6 +34,7 @@ class SettingsState {
     bool? isDarkMode,
     double? textScale,
     int? currentLevel,
+    int? wordSearchLevel,
   }) {
     return SettingsState(
       musicEnabled: musicEnabled ?? this.musicEnabled,
@@ -42,6 +45,7 @@ class SettingsState {
       isDarkMode: isDarkMode ?? this.isDarkMode,
       textScale: textScale ?? this.textScale,
       currentLevel: currentLevel ?? this.currentLevel,
+      wordSearchLevel: wordSearchLevel ?? this.wordSearchLevel,
     );
   }
 }
@@ -59,6 +63,7 @@ class SettingsController extends StateNotifier<SettingsState> {
   static const String _darkModeKey = 'dark_mode';
   static const String _textScaleKey = 'text_scale';
   static const String _currentLevelKey = 'current_level';
+  static const String _wsCurrentLevelKey = 'ws_current_level';
 
   Future<void> _loadSettings() async {
     final prefs = await SharedPreferences.getInstance();
@@ -71,6 +76,8 @@ class SettingsController extends StateNotifier<SettingsState> {
     final isDarkMode = prefs.getBool(_darkModeKey) ?? false;
     final textScale = prefs.getDouble(_textScaleKey) ?? 1.0;
     final currentLevel = prefs.getInt(_currentLevelKey) ?? 1;
+    // Word Search level stored separately; fallback to currentLevel for backward compatibility
+    final wordSearchLevel = prefs.getInt(_wsCurrentLevelKey) ?? currentLevel;
 
     final locale = Locale(
       localeCode.split('_')[0],
@@ -86,6 +93,7 @@ class SettingsController extends StateNotifier<SettingsState> {
       isDarkMode: isDarkMode,
       textScale: textScale,
       currentLevel: currentLevel,
+      wordSearchLevel: wordSearchLevel,
     );
   }
 
@@ -139,6 +147,17 @@ class SettingsController extends StateNotifier<SettingsState> {
 
   Future<void> incrementLevel() async {
     await setCurrentLevel(state.currentLevel + 1);
+  }
+
+  // Word Search specific level controls
+  Future<void> setWordSearchLevel(int level) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_wsCurrentLevelKey, level);
+    state = state.copyWith(wordSearchLevel: level);
+  }
+
+  Future<void> incrementWordSearchLevel() async {
+    await setWordSearchLevel(state.wordSearchLevel + 1);
   }
 }
 
