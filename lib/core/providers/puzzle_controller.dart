@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
@@ -138,13 +139,14 @@ class PuzzleController extends StateNotifier<AsyncValue<PuzzleState>> {
       {'label': 'COZINHA', 'items': ['FACHA', 'COLHER', 'GARFO', 'PRATO'], 'color': 'amber'},
     ];
     
-    // Select 4 categories based on level
-    final startIndex = ((level - 1) * 4) % allCategories.length;
-    final selectedCategories = <Group>[];
+    // Use level as seed for consistent but different categories per level
+    final random = Random(level * 1000 + DateTime.now().millisecondsSinceEpoch);
+    final shuffledCategories = List<Map<String, dynamic>>.from(allCategories)..shuffle(random);
     
+    // Select first 4 categories
+    final selectedCategories = <Group>[];
     for (int i = 0; i < 4; i++) {
-      final categoryIndex = (startIndex + i) % allCategories.length;
-      final category = allCategories[categoryIndex];
+      final category = shuffledCategories[i];
       selectedCategories.add(Group(
         label: category['label'] as String,
         items: List<String>.from(category['items'] as List),
