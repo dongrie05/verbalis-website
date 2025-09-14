@@ -189,10 +189,7 @@ class WordSearchController extends StateNotifier<AsyncValue<WordSearchState>> {
   void _showLevelCompletionAfterDelay() {
     // Wait 5 seconds before showing completion screen
     Future.delayed(const Duration(seconds: 5), () {
-      // Check if the state is still valid (not null)
-      state.whenData((currentState) {
-        _showLevelCompletion();
-      });
+      _showLevelCompletion();
     });
   }
 
