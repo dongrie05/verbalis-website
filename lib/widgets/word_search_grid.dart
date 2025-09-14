@@ -144,17 +144,26 @@ class _WordSearchGridState extends State<WordSearchGrid> {
     final RenderBox box = context.findRenderObject() as RenderBox;
     final Offset localPosition = box.globalToLocal(details.globalPosition);
     
-    final cellSize = (box.size.width - 16) / widget.puzzle.gridSize; // Account for padding
-    final row = (localPosition.dy / cellSize).floor();
-    final col = (localPosition.dx / cellSize).floor();
+    // Account for padding (8px on each side = 16px total)
+    final padding = 8.0;
+    final availableWidth = box.size.width - (padding * 2);
+    final cellSize = availableWidth / widget.puzzle.gridSize;
     
-    if (row >= 0 && row < widget.puzzle.gridSize && 
-        col >= 0 && col < widget.puzzle.gridSize) {
+    // Calculate row and col with proper offset and add tolerance
+    final row = ((localPosition.dy - padding) / cellSize).floor();
+    final col = ((localPosition.dx - padding) / cellSize).floor();
+    
+    // Add tolerance for edge cases (first letter selection)
+    final adjustedRow = row.clamp(0, widget.puzzle.gridSize - 1);
+    final adjustedCol = col.clamp(0, widget.puzzle.gridSize - 1);
+    
+    if (adjustedRow >= 0 && adjustedRow < widget.puzzle.gridSize && 
+        adjustedCol >= 0 && adjustedCol < widget.puzzle.gridSize) {
       setState(() {
-        _dragStartRow = row;
-        _dragStartCol = col;
-        _dragEndRow = row;
-        _dragEndCol = col;
+        _dragStartRow = adjustedRow;
+        _dragStartCol = adjustedCol;
+        _dragEndRow = adjustedRow;
+        _dragEndCol = adjustedCol;
         _isDragging = true;
       });
     }
@@ -166,15 +175,24 @@ class _WordSearchGridState extends State<WordSearchGrid> {
     final RenderBox box = context.findRenderObject() as RenderBox;
     final Offset localPosition = box.globalToLocal(details.globalPosition);
     
-    final cellSize = (box.size.width - 16) / widget.puzzle.gridSize;
-    final row = (localPosition.dy / cellSize).floor();
-    final col = (localPosition.dx / cellSize).floor();
+    // Account for padding (8px on each side = 16px total)
+    final padding = 8.0;
+    final availableWidth = box.size.width - (padding * 2);
+    final cellSize = availableWidth / widget.puzzle.gridSize;
     
-    if (row >= 0 && row < widget.puzzle.gridSize && 
-        col >= 0 && col < widget.puzzle.gridSize) {
+    // Calculate row and col with proper offset and add tolerance
+    final row = ((localPosition.dy - padding) / cellSize).floor();
+    final col = ((localPosition.dx - padding) / cellSize).floor();
+    
+    // Add tolerance for edge cases
+    final adjustedRow = row.clamp(0, widget.puzzle.gridSize - 1);
+    final adjustedCol = col.clamp(0, widget.puzzle.gridSize - 1);
+    
+    if (adjustedRow >= 0 && adjustedRow < widget.puzzle.gridSize && 
+        adjustedCol >= 0 && adjustedCol < widget.puzzle.gridSize) {
       setState(() {
-        _dragEndRow = row;
-        _dragEndCol = col;
+        _dragEndRow = adjustedRow;
+        _dragEndCol = adjustedCol;
       });
       
       // Update the selection in real-time
@@ -348,7 +366,7 @@ class WordSearchPainter extends CustomPainter {
   ) {
     final paint = Paint()
       ..color = color
-      ..strokeWidth = 8.0
+      ..strokeWidth = 12.0  // Increased from 8.0 to 12.0
       ..strokeCap = StrokeCap.round;
 
     final startX = padding + startCol * cellSize + cellSize / 2;
