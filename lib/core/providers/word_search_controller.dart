@@ -152,22 +152,28 @@ class WordSearchController extends StateNotifier<AsyncValue<WordSearchState>> {
       final selection = currentState.selections.last;
       final selectedWord = _getSelectedWord(currentState.puzzle, selection);
       
+      print('Selected word: "$selectedWord"');
+      print('Selection: ${selection.startRow},${selection.startCol} to ${selection.endRow},${selection.endCol}');
+      
       if (selectedWord.isEmpty) {
+        print('Empty word, clearing selection');
         clearSelection();
         return;
       }
       
       // Check if this word matches any of the puzzle words
       final wordIndex = _findWordIndex(currentState.puzzle.words, selectedWord, selection);
+      print('Word index found: $wordIndex');
       
       if (wordIndex != -1 && !currentState.foundWordIndexes.contains(wordIndex)) {
-        // Word found!
+        // Word found! Add to found words
+        print('Word found! Adding to found words');
         final newFoundWords = List<int>.from(currentState.foundWordIndexes)..add(wordIndex);
         final isCompleted = newFoundWords.length == currentState.puzzle.words.length;
         
         state = AsyncValue.data(currentState.copyWith(
           foundWordIndexes: newFoundWords,
-          selections: [],
+          selections: [], // Clear selections after successful word
           isCompleted: isCompleted,
         ));
         
@@ -176,6 +182,7 @@ class WordSearchController extends StateNotifier<AsyncValue<WordSearchState>> {
         }
       } else {
         // Wrong word - show feedback and clear selection
+        print('Wrong word or already found, clearing selection');
         clearSelection();
       }
     });
@@ -344,11 +351,17 @@ class WordSearchController extends StateNotifier<AsyncValue<WordSearchState>> {
   }
 
   int _findWordIndex(List<WordSearchWord> words, String selectedWord, WordSearchSelection selection) {
+    print('Looking for word: "$selectedWord"');
+    print('Available words: ${words.map((w) => w.word).toList()}');
+    
     for (int i = 0; i < words.length; i++) {
       final word = words[i];
+      print('Checking word ${i}: "${word.word}" at ${word.startRow},${word.startCol} to ${word.endRow},${word.endCol}');
       
       // Check if the word matches (case insensitive)
       if (word.word.toUpperCase() == selectedWord.toUpperCase()) {
+        print('Word matches! Checking position...');
+        
         // Check if the selection matches the word position (in any direction)
         // Normalize both word and selection positions
         final wordStartRow = word.startRow < word.endRow ? word.startRow : word.endRow;
@@ -361,19 +374,27 @@ class WordSearchController extends StateNotifier<AsyncValue<WordSearchState>> {
         final selStartCol = selection.startCol < selection.endCol ? selection.startCol : selection.endCol;
         final selEndCol = selection.startCol > selection.endCol ? selection.startCol : selection.endCol;
         
+        print('Word position: ${wordStartRow},${wordStartCol} to ${wordEndRow},${wordEndCol}');
+        print('Selection position: ${selStartRow},${selStartCol} to ${selEndRow},${selEndCol}');
+        
         // Check if the selection matches the word position
         if (wordStartRow == selStartRow && wordEndRow == selEndRow &&
             wordStartCol == selStartCol && wordEndCol == selEndCol) {
+          print('Position matches! Returning index $i');
           return i;
         }
         
         // Also check if the selection is in the reverse direction
         if (wordStartRow == selEndRow && wordEndRow == selStartRow &&
             wordStartCol == selEndCol && wordEndCol == selStartCol) {
+          print('Reverse position matches! Returning index $i');
           return i;
         }
+        
+        print('Position does not match');
       }
     }
+    print('No matching word found');
     return -1;
   }
 }
