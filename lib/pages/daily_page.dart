@@ -30,6 +30,7 @@ class _DailyPageState extends ConsumerState<DailyPage> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(puzzleControllerProvider);
+    print('DEBUG: DailyPage build called, state: ${state.runtimeType}');
     final t = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
