@@ -44,38 +44,35 @@ class WordSearchController extends StateNotifier<AsyncValue<WordSearchState>> {
       
       final newSelections = List<WordSearchSelection>.from(currentState.selections);
       
-      if (newSelections.isEmpty) {
-        // Start new selection
-        newSelections.add(WordSearchSelection(
-          startRow: row,
-          startCol: col,
-          endRow: row,
-          endCol: col,
-        ));
-      } else {
-        final lastSelection = newSelections.last;
-        
-        // Check if this is a valid continuation of the selection
-        if (_isValidSelection(lastSelection, row, col)) {
-          // Update the end position
-          newSelections[newSelections.length - 1] = WordSearchSelection(
-            startRow: lastSelection.startRow,
-            startCol: lastSelection.startCol,
-            endRow: row,
-            endCol: col,
-          );
-        } else {
-          // Start new selection
-          newSelections.add(WordSearchSelection(
-            startRow: row,
-            startCol: col,
-            endRow: row,
-            endCol: col,
-          ));
-        }
-      }
+      // Always start a new selection for better drag-to-select experience
+      newSelections.add(WordSearchSelection(
+        startRow: row,
+        startCol: col,
+        endRow: row,
+        endCol: col,
+      ));
       
       state = AsyncValue.data(currentState.copyWith(selections: newSelections));
+    });
+  }
+
+  void updateSelection(int startRow, int startCol, int endRow, int endCol) {
+    state.whenData((currentState) {
+      if (currentState.isCompleted) return;
+      
+      final newSelections = List<WordSearchSelection>.from(currentState.selections);
+      
+      if (newSelections.isNotEmpty) {
+        // Update the last selection
+        newSelections[newSelections.length - 1] = WordSearchSelection(
+          startRow: startRow,
+          startCol: startCol,
+          endRow: endRow,
+          endCol: endCol,
+        );
+        
+        state = AsyncValue.data(currentState.copyWith(selections: newSelections));
+      }
     });
   }
 
@@ -191,16 +188,6 @@ class WordSearchController extends StateNotifier<AsyncValue<WordSearchState>> {
     });
   }
 
-  bool _isValidSelection(WordSearchSelection lastSelection, int row, int col) {
-    final lastRow = lastSelection.endRow;
-    final lastCol = lastSelection.endCol;
-    
-    // Check if the new cell is adjacent to the last cell
-    final rowDiff = (row - lastRow).abs();
-    final colDiff = (col - lastCol).abs();
-    
-    return (rowDiff <= 1 && colDiff <= 1) && !(rowDiff == 0 && colDiff == 0);
-  }
 
   String _getSelectedWord(WordSearch puzzle, WordSearchSelection selection) {
     final startRow = selection.startRow;

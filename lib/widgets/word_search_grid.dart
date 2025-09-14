@@ -22,6 +22,26 @@ class WordSearchGrid extends StatefulWidget {
 }
 
 class _WordSearchGridState extends State<WordSearchGrid> {
+  int? _dragStartRow;
+  int? _dragStartCol;
+  int? _dragEndRow;
+  int? _dragEndCol;
+  bool _isDragging = false;
+
+  // Colors for different word selections
+  final List<Color> _selectionColors = [
+    Colors.pink,
+    Colors.orange,
+    Colors.green,
+    Colors.blue,
+    Colors.purple,
+    Colors.cyan,
+    Colors.amber,
+    Colors.red,
+    Colors.teal,
+    Colors.indigo,
+  ];
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -41,20 +61,39 @@ class _WordSearchGridState extends State<WordSearchGrid> {
           ),
           child: Padding(
             padding: const EdgeInsets.all(8),
-            child: GridView.builder(
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: widget.puzzle.gridSize,
-                crossAxisSpacing: 2,
-                mainAxisSpacing: 2,
+            child: GestureDetector(
+              onPanStart: _onPanStart,
+              onPanUpdate: _onPanUpdate,
+              onPanEnd: _onPanEnd,
+              child: CustomPaint(
+                painter: WordSearchPainter(
+                  puzzle: widget.puzzle,
+                  foundWordIndexes: widget.foundWordIndexes,
+                  selections: widget.selections,
+                  dragStartRow: _dragStartRow,
+                  dragStartCol: _dragStartCol,
+                  dragEndRow: _dragEndRow,
+                  dragEndCol: _dragEndCol,
+                  isDragging: _isDragging,
+                  selectionColors: _selectionColors,
+                ),
+                child: GridView.builder(
+                  physics: const NeverScrollableScrollPhysics(),
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: widget.puzzle.gridSize,
+                    crossAxisSpacing: 2,
+                    mainAxisSpacing: 2,
+                  ),
+                  itemCount: widget.puzzle.gridSize * widget.puzzle.gridSize,
+                  itemBuilder: (context, index) {
+                    final row = index ~/ widget.puzzle.gridSize;
+                    final col = index % widget.puzzle.gridSize;
+                    final letter = widget.puzzle.grid[row][col];
+                    
+                    return _buildCell(row, col, letter);
+                  },
+                ),
               ),
-              itemCount: widget.puzzle.gridSize * widget.puzzle.gridSize,
-              itemBuilder: (context, index) {
-                final row = index ~/ widget.puzzle.gridSize;
-                final col = index % widget.puzzle.gridSize;
-                final letter = widget.puzzle.grid[row][col];
-                
-                return _buildCell(row, col, letter);
-              },
             ),
           ),
         ),
@@ -66,9 +105,8 @@ class _WordSearchGridState extends State<WordSearchGrid> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     
-    final isSelected = _isCellSelected(row, col);
     final isInFoundWord = _isCellInFoundWord(row, col);
-    final isInSelection = _isCellInCurrentSelection(row, col);
+    final isInDragSelection = _isCellInDragSelection(row, col);
     
     Color backgroundColor;
     Color textColor;
@@ -78,14 +116,10 @@ class _WordSearchGridState extends State<WordSearchGrid> {
       backgroundColor = colorScheme.primary.withValues(alpha: 0.3);
       textColor = colorScheme.primary;
       borderColor = colorScheme.primary;
-    } else if (isInSelection) {
+    } else if (isInDragSelection) {
       backgroundColor = colorScheme.primaryContainer.withValues(alpha: 0.5);
       textColor = colorScheme.onPrimaryContainer;
       borderColor = colorScheme.primary;
-    } else if (isSelected) {
-      backgroundColor = colorScheme.primaryContainer.withValues(alpha: 0.3);
-      textColor = colorScheme.onPrimaryContainer;
-      borderColor = colorScheme.primary.withValues(alpha: 0.5);
     } else {
       backgroundColor = colorScheme.surface;
       textColor = colorScheme.onSurface;
@@ -95,17 +129,6 @@ class _WordSearchGridState extends State<WordSearchGrid> {
     return GestureDetector(
       onTap: () {
         widget.onCellTap(row, col);
-        
-        // Auto-submit if selection is complete
-        if (widget.selections.isNotEmpty) {
-          final selection = widget.selections.last;
-          if (selection.startRow != selection.endRow || 
-              selection.startCol != selection.endCol) {
-            Future.delayed(const Duration(milliseconds: 500), () {
-              widget.onSelectionComplete();
-            });
-          }
-        }
       },
       child: Container(
         decoration: BoxDecoration(
@@ -113,7 +136,7 @@ class _WordSearchGridState extends State<WordSearchGrid> {
           borderRadius: BorderRadius.circular(4),
           border: Border.all(
             color: borderColor,
-            width: isSelected || isInSelection ? 2 : 1,
+            width: isInFoundWord ? 2 : 1,
           ),
         ),
         child: Center(
@@ -129,12 +152,68 @@ class _WordSearchGridState extends State<WordSearchGrid> {
     );
   }
 
-  bool _isCellSelected(int row, int col) {
-    return widget.selections.any((selection) =>
-        row >= selection.startRow &&
-        row <= selection.endRow &&
-        col >= selection.startCol &&
-        col <= selection.endCol);
+  void _onPanStart(DragStartDetails details) {
+    final RenderBox box = context.findRenderObject() as RenderBox;
+    final Offset localPosition = box.globalToLocal(details.globalPosition);
+    
+    final cellSize = (box.size.width - 16) / widget.puzzle.gridSize; // Account for padding
+    final row = (localPosition.dy / cellSize).floor();
+    final col = (localPosition.dx / cellSize).floor();
+    
+    if (row >= 0 && row < widget.puzzle.gridSize && 
+        col >= 0 && col < widget.puzzle.gridSize) {
+      setState(() {
+        _dragStartRow = row;
+        _dragStartCol = col;
+        _dragEndRow = row;
+        _dragEndCol = col;
+        _isDragging = true;
+      });
+    }
+  }
+
+  void _onPanUpdate(DragUpdateDetails details) {
+    if (!_isDragging) return;
+    
+    final RenderBox box = context.findRenderObject() as RenderBox;
+    final Offset localPosition = box.globalToLocal(details.globalPosition);
+    
+    final cellSize = (box.size.width - 16) / widget.puzzle.gridSize;
+    final row = (localPosition.dy / cellSize).floor();
+    final col = (localPosition.dx / cellSize).floor();
+    
+    if (row >= 0 && row < widget.puzzle.gridSize && 
+        col >= 0 && col < widget.puzzle.gridSize) {
+      setState(() {
+        _dragEndRow = row;
+        _dragEndCol = col;
+      });
+    }
+  }
+
+  void _onPanEnd(DragEndDetails details) {
+    if (!_isDragging) return;
+    
+    setState(() {
+      _isDragging = false;
+    });
+    
+    // Submit selection if it's valid
+    if (_dragStartRow != null && _dragStartCol != null && 
+        _dragEndRow != null && _dragEndCol != null) {
+      widget.onCellTap(_dragStartRow!, _dragStartCol!);
+      
+      // Auto-submit after a short delay
+      Future.delayed(const Duration(milliseconds: 300), () {
+        widget.onSelectionComplete();
+      });
+    }
+    
+    // Reset drag state
+    _dragStartRow = null;
+    _dragStartCol = null;
+    _dragEndRow = null;
+    _dragEndCol = null;
   }
 
   bool _isCellInFoundWord(int row, int col) {
@@ -147,14 +226,15 @@ class _WordSearchGridState extends State<WordSearchGrid> {
     return false;
   }
 
-  bool _isCellInCurrentSelection(int row, int col) {
-    if (widget.selections.isEmpty) return false;
+  bool _isCellInDragSelection(int row, int col) {
+    if (_dragStartRow == null || _dragEndRow == null) return false;
     
-    final lastSelection = widget.selections.last;
-    return row >= lastSelection.startRow &&
-        row <= lastSelection.endRow &&
-        col >= lastSelection.startCol &&
-        col <= lastSelection.endCol;
+    final minRow = _dragStartRow! < _dragEndRow! ? _dragStartRow! : _dragEndRow!;
+    final maxRow = _dragStartRow! > _dragEndRow! ? _dragStartRow! : _dragEndRow!;
+    final minCol = _dragStartCol! < _dragEndCol! ? _dragStartCol! : _dragEndCol!;
+    final maxCol = _dragStartCol! > _dragEndCol! ? _dragStartCol! : _dragEndCol!;
+    
+    return row >= minRow && row <= maxRow && col >= minCol && col <= maxCol;
   }
 
   bool _isCellInWordRange(int row, int col, WordSearchWord word) {
@@ -167,5 +247,120 @@ class _WordSearchGridState extends State<WordSearchGrid> {
         row <= maxRow &&
         col >= minCol &&
         col <= maxCol;
+  }
+}
+
+class WordSearchPainter extends CustomPainter {
+  final WordSearch puzzle;
+  final List<int> foundWordIndexes;
+  final List<WordSearchSelection> selections;
+  final int? dragStartRow;
+  final int? dragStartCol;
+  final int? dragEndRow;
+  final int? dragEndCol;
+  final bool isDragging;
+  final List<Color> selectionColors;
+
+  WordSearchPainter({
+    required this.puzzle,
+    required this.foundWordIndexes,
+    required this.selections,
+    this.dragStartRow,
+    this.dragStartCol,
+    this.dragEndRow,
+    this.dragEndCol,
+    required this.isDragging,
+    required this.selectionColors,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final cellSize = (size.width - 16) / puzzle.gridSize;
+    final padding = 8.0;
+
+    // Draw selection bars for found words
+    for (int i = 0; i < foundWordIndexes.length; i++) {
+      final wordIndex = foundWordIndexes[i];
+      final word = puzzle.words[wordIndex];
+      final color = selectionColors[i % selectionColors.length];
+      
+      _drawSelectionBar(
+        canvas,
+        word.startRow,
+        word.startCol,
+        word.endRow,
+        word.endCol,
+        cellSize,
+        padding,
+        color,
+      );
+    }
+
+    // Draw selection bars for current selections
+    for (int i = 0; i < selections.length; i++) {
+      final selection = selections[i];
+      final color = selectionColors[(foundWordIndexes.length + i) % selectionColors.length];
+      
+      _drawSelectionBar(
+        canvas,
+        selection.startRow,
+        selection.startCol,
+        selection.endRow,
+        selection.endCol,
+        cellSize,
+        padding,
+        color,
+      );
+    }
+
+    // Draw drag selection
+    if (isDragging && 
+        dragStartRow != null && dragStartCol != null && 
+        dragEndRow != null && dragEndCol != null) {
+      final color = selectionColors[(foundWordIndexes.length + selections.length) % selectionColors.length];
+      
+      _drawSelectionBar(
+        canvas,
+        dragStartRow!,
+        dragStartCol!,
+        dragEndRow!,
+        dragEndCol!,
+        cellSize,
+        padding,
+        color.withValues(alpha: 0.7),
+      );
+    }
+  }
+
+  void _drawSelectionBar(
+    Canvas canvas,
+    int startRow,
+    int startCol,
+    int endRow,
+    int endCol,
+    double cellSize,
+    double padding,
+    Color color,
+  ) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 8.0
+      ..strokeCap = StrokeCap.round;
+
+    final startX = padding + startCol * cellSize + cellSize / 2;
+    final startY = padding + startRow * cellSize + cellSize / 2;
+    final endX = padding + endCol * cellSize + cellSize / 2;
+    final endY = padding + endRow * cellSize + cellSize / 2;
+
+    canvas.drawLine(
+      Offset(startX, startY),
+      Offset(endX, endY),
+      paint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) {
+    return true;
   }
 }
