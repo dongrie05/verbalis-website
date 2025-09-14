@@ -483,16 +483,16 @@ class WordSearchPainter extends CustomPainter {
     double padding,
     Color color,
   ) {
-    // Draw a thicker background line for better visibility
+    // Draw a much thicker background line for better visibility
     final backgroundPaint = Paint()
-      ..color = color.withValues(alpha: 0.3)
-      ..strokeWidth = 20.0
+      ..color = color.withValues(alpha: 0.4)
+      ..strokeWidth = 28.0  // Increased from 20.0
       ..strokeCap = StrokeCap.round;
 
-    // Draw the main selection line
+    // Draw the main selection line - much thicker and more aesthetic
     final paint = Paint()
       ..color = color
-      ..strokeWidth = 16.0  // Increased to 16.0 for better visibility
+      ..strokeWidth = 22.0  // Increased from 16.0 for better aesthetics
       ..strokeCap = StrokeCap.round;
 
     final startX = padding + startCol * cellSize + cellSize / 2;
