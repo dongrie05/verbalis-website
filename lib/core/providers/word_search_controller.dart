@@ -326,9 +326,7 @@ class WordSearchController extends StateNotifier<AsyncValue<WordSearchState>> {
       final nextLevel = currentState.puzzle.level + 1;
       _ref.read(settingsProvider.notifier).setWordSearchLevel(nextLevel);
       
-      // Short, smooth pause to show last selection before dialog
-      await Future.delayed(const Duration(milliseconds: 900));
-      
+      // Show completion screen immediately to avoid any routing issues
       _showLevelCompletion();
     });
   }
