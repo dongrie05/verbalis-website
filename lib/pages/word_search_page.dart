@@ -16,6 +16,21 @@ class WordSearchPage extends ConsumerStatefulWidget {
 
 class _WordSearchPageState extends ConsumerState<WordSearchPage> {
   @override
+  void initState() {
+    super.initState();
+    // Listen for state changes
+    ref.listen<AsyncValue<WordSearchState>>(wordSearchControllerProvider, (previous, next) {
+      next.whenData((state) {
+        print('DEBUG: State changed - isCompleted: ${state.isCompleted}, showLevelCompletion: ${state.showLevelCompletion}');
+        // Force rebuild when state changes
+        if (mounted) {
+          setState(() {});
+        }
+      });
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
