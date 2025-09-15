@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'dart:async';
 
 import 'package:verbalis/core/models/word_search.dart';
 import 'package:verbalis/core/providers/settings_controller.dart';
@@ -10,9 +11,18 @@ final wordSearchControllerProvider = StateNotifierProvider<WordSearchController,
 
 class WordSearchController extends StateNotifier<AsyncValue<WordSearchState>> {
   final Ref _ref;
+  Timer? _completionTimer;
+  bool _isDisposed = false;
   
   WordSearchController(this._ref) : super(const AsyncValue.loading()) {
     _loadCurrentLevel();
+  }
+
+  @override
+  void dispose() {
+    _completionTimer?.cancel();
+    _isDisposed = true;
+    super.dispose();
   }
 
   Future<void> _loadCurrentLevel() async {
@@ -326,8 +336,12 @@ class WordSearchController extends StateNotifier<AsyncValue<WordSearchState>> {
       final nextLevel = currentState.puzzle.level + 1;
       _ref.read(settingsProvider.notifier).setWordSearchLevel(nextLevel);
       
-      // Show completion screen immediately to avoid any routing issues
-      _showLevelCompletion();
+      // Schedule a short, safe delay to let the final highlight be visible
+      _completionTimer?.cancel();
+      _completionTimer = Timer(const Duration(milliseconds: 800), () {
+        if (_isDisposed) return;
+        _showLevelCompletion();
+      });
     });
   }
 
