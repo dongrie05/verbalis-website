@@ -186,7 +186,7 @@ class WordSearchController extends StateNotifier<AsyncValue<WordSearchState>> {
         ));
         
         if (isCompleted) {
-          _finishLevel();
+          _startCompletionProcess();
         }
       } else {
         // Wrong word - show feedback and clear selection
@@ -231,7 +231,7 @@ class WordSearchController extends StateNotifier<AsyncValue<WordSearchState>> {
         ));
         
         if (isCompleted) {
-          _finishLevel();
+          _startCompletionProcess();
         }
       }
     });
@@ -269,7 +269,7 @@ class WordSearchController extends StateNotifier<AsyncValue<WordSearchState>> {
         ));
         
         if (isCompleted) {
-          _finishLevel();
+          _startCompletionProcess();
         }
       } else {
         // Wrong word - show feedback
@@ -335,13 +335,18 @@ class WordSearchController extends StateNotifier<AsyncValue<WordSearchState>> {
     state.whenData((currentState) async {
       final nextLevel = currentState.puzzle.level + 1;
       _ref.read(settingsProvider.notifier).setWordSearchLevel(nextLevel);
-      
-      // Schedule a short, safe delay to let the final highlight be visible
-      _completionTimer?.cancel();
-      _completionTimer = Timer(const Duration(milliseconds: 800), () {
-        if (_isDisposed) return;
-        _showLevelCompletion();
-      });
+    });
+  }
+
+  void _startCompletionProcess() {
+    // Update level first
+    _finishLevel();
+    
+    // Schedule a short, safe delay to let the final highlight be visible
+    _completionTimer?.cancel();
+    _completionTimer = Timer(const Duration(milliseconds: 800), () {
+      if (_isDisposed) return;
+      _showLevelCompletion();
     });
   }
 
