@@ -339,6 +339,8 @@ class WordSearchController extends StateNotifier<AsyncValue<WordSearchState>> {
   }
 
   void _startCompletionProcess() {
+    print('DEBUG: _startCompletionProcess called - staying on page');
+    
     // Update level first
     _finishLevel();
     
@@ -346,6 +348,7 @@ class WordSearchController extends StateNotifier<AsyncValue<WordSearchState>> {
     _completionTimer?.cancel();
     _completionTimer = Timer(const Duration(milliseconds: 800), () {
       if (_isDisposed) return;
+      print('DEBUG: Timer completed - showing level completion');
       _showLevelCompletion();
     });
   }

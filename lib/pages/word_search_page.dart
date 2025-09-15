@@ -38,9 +38,11 @@ class _WordSearchPageState extends ConsumerState<WordSearchPage> {
           child: state.when(
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (e, _) => Center(child: Text('Erro: $e')),
-            data: (s) => s.showLevelCompletion
-                ? _buildLevelCompletionScreen(context, s)
-                : Column(
+            data: (s) {
+              print('DEBUG: WordSearchPage state - isCompleted: ${s.isCompleted}, showLevelCompletion: ${s.showLevelCompletion}');
+              return s.showLevelCompletion
+                  ? _buildLevelCompletionScreen(context, s)
+                  : Column(
                     children: [
                       // Header
                       _buildHeader(context, t, s),
@@ -69,7 +71,8 @@ class _WordSearchPageState extends ConsumerState<WordSearchPage> {
                       ),
                       
                     ],
-                  ),
+                  );
+            },
           ),
         ),
       ),
