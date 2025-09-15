@@ -16,26 +16,20 @@ class WordSearchPage extends ConsumerStatefulWidget {
 
 class _WordSearchPageState extends ConsumerState<WordSearchPage> {
   @override
-  void initState() {
-    super.initState();
-    // Listen for state changes
-    ref.listen<AsyncValue<WordSearchState>>(wordSearchControllerProvider, (previous, next) {
-      next.whenData((state) {
-        print('DEBUG: State changed - isCompleted: ${state.isCompleted}, showLevelCompletion: ${state.showLevelCompletion}');
-        // Force rebuild when state changes
-        if (mounted) {
-          setState(() {});
-        }
-      });
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final t = AppLocalizations.of(context)!;
     final state = ref.watch(wordSearchControllerProvider);
+    
+    // Force rebuild when state changes
+    ref.listen(wordSearchControllerProvider, (previous, next) {
+      next.whenData((s) {
+        if (s.showLevelCompletion) {
+          print('DEBUG: Page detected showLevelCompletion = true');
+        }
+      });
+    });
 
     return Scaffold(
       body: Container(
@@ -55,9 +49,13 @@ class _WordSearchPageState extends ConsumerState<WordSearchPage> {
             error: (e, _) => Center(child: Text('Erro: $e')),
             data: (s) {
               print('DEBUG: WordSearchPage state - isCompleted: ${s.isCompleted}, showLevelCompletion: ${s.showLevelCompletion}');
-              return s.showLevelCompletion
-                  ? _buildLevelCompletionScreen(context, s)
-                  : Column(
+              
+              if (s.showLevelCompletion) {
+                print('DEBUG: Showing level completion screen');
+                return _buildLevelCompletionScreen(context, s);
+              } else {
+                print('DEBUG: Showing game grid');
+                return Column(
                     children: [
                       // Header
                       _buildHeader(context, t, s),
@@ -87,6 +85,7 @@ class _WordSearchPageState extends ConsumerState<WordSearchPage> {
                       
                     ],
                   );
+              }
             },
           ),
         ),
