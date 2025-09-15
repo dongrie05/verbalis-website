@@ -24,9 +24,11 @@ class _WordSearchPageState extends ConsumerState<WordSearchPage> {
     
     // Force rebuild when state changes
     ref.listen(wordSearchControllerProvider, (previous, next) {
+      print('DEBUG: State changed - previous: ${previous?.value}, next: ${next.value}');
       next.whenData((s) {
+        print('DEBUG: Page detected showLevelCompletion = ${s.showLevelCompletion}');
         if (s.showLevelCompletion) {
-          print('DEBUG: Page detected showLevelCompletion = true');
+          print('DEBUG: Page detected showLevelCompletion = true - forcing rebuild');
         }
       });
     });

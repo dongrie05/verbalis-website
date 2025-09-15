@@ -360,7 +360,10 @@ class WordSearchController extends StateNotifier<AsyncValue<WordSearchState>> {
     print('DEBUG: _showLevelCompletion called');
     state.whenData((currentState) {
       print('DEBUG: Setting showLevelCompletion to true');
-      state = AsyncValue.data(currentState.copyWith(showLevelCompletion: true));
+      final newState = currentState.copyWith(showLevelCompletion: true);
+      print('DEBUG: New state - showLevelCompletion: ${newState.showLevelCompletion}');
+      state = AsyncValue.data(newState);
+      print('DEBUG: State updated to: ${state.value}');
     });
   }
 
