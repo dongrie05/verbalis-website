@@ -22,16 +22,8 @@ class _WordSearchPageState extends ConsumerState<WordSearchPage> {
     final t = AppLocalizations.of(context)!;
     final state = ref.watch(wordSearchControllerProvider);
     
-    // Force rebuild when state changes
-    ref.listen(wordSearchControllerProvider, (previous, next) {
-      print('DEBUG: State changed - previous: ${previous?.value}, next: ${next.value}');
-      next.whenData((s) {
-        print('DEBUG: Page detected showLevelCompletion = ${s.showLevelCompletion}');
-        if (s.showLevelCompletion) {
-          print('DEBUG: Page detected showLevelCompletion = true - forcing rebuild');
-        }
-      });
-    });
+    // Debug: Check if state is being watched correctly
+    print('DEBUG: Page build - state: ${state.value}');
 
     return Scaffold(
       body: Container(
