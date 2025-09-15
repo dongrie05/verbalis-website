@@ -262,6 +262,8 @@ class WordSearchController extends StateNotifier<AsyncValue<WordSearchState>> {
         final newFoundWords = List<int>.from(currentState.foundWordIndexes)..add(wordIndex);
         final isCompleted = newFoundWords.length == currentState.puzzle.words.length;
         
+        print('DEBUG: submitWordSelection - Word found! isCompleted: $isCompleted, foundWords: ${newFoundWords.length}/${currentState.puzzle.words.length}');
+        
         state = AsyncValue.data(currentState.copyWith(
           foundWordIndexes: newFoundWords,
           selections: [],
@@ -269,6 +271,7 @@ class WordSearchController extends StateNotifier<AsyncValue<WordSearchState>> {
         ));
         
         if (isCompleted) {
+          print('DEBUG: submitWordSelection - Level completed! Starting completion process');
           _startCompletionProcess();
         }
       } else {
@@ -354,7 +357,9 @@ class WordSearchController extends StateNotifier<AsyncValue<WordSearchState>> {
   }
 
   void _showLevelCompletion() {
+    print('DEBUG: _showLevelCompletion called');
     state.whenData((currentState) {
+      print('DEBUG: Setting showLevelCompletion to true');
       state = AsyncValue.data(currentState.copyWith(showLevelCompletion: true));
     });
   }
