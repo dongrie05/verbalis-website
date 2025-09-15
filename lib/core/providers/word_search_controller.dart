@@ -51,7 +51,7 @@ class WordSearchController extends StateNotifier<AsyncValue<WordSearchState>> {
 
   void selectCell(int row, int col) {
     state.whenData((currentState) {
-      if (currentState.isCompleted) return;
+      if (currentState.isCompleted || currentState.showLevelCompletion) return;
       
       final newSelections = List<WordSearchSelection>.from(currentState.selections);
       
@@ -69,7 +69,7 @@ class WordSearchController extends StateNotifier<AsyncValue<WordSearchState>> {
 
   void selectWordRange(int startRow, int startCol, int endRow, int endCol) {
     state.whenData((currentState) {
-      if (currentState.isCompleted) return;
+      if (currentState.isCompleted || currentState.showLevelCompletion) return;
       
       final newSelections = List<WordSearchSelection>.from(currentState.selections);
       
@@ -87,7 +87,7 @@ class WordSearchController extends StateNotifier<AsyncValue<WordSearchState>> {
 
   void selectCellWithEnd(int startRow, int startCol, int endRow, int endCol) {
     state.whenData((currentState) {
-      if (currentState.isCompleted) return;
+      if (currentState.isCompleted || currentState.showLevelCompletion) return;
       
       final newSelections = List<WordSearchSelection>.from(currentState.selections);
       
@@ -114,7 +114,7 @@ class WordSearchController extends StateNotifier<AsyncValue<WordSearchState>> {
 
   void selectWord(int startRow, int startCol, int endRow, int endCol) {
     state.whenData((currentState) {
-      if (currentState.isCompleted) return;
+      if (currentState.isCompleted || currentState.showLevelCompletion) return;
       
       final newSelections = List<WordSearchSelection>.from(currentState.selections);
       
@@ -132,7 +132,7 @@ class WordSearchController extends StateNotifier<AsyncValue<WordSearchState>> {
 
   void updateSelection(int startRow, int startCol, int endRow, int endCol) {
     state.whenData((currentState) {
-      if (currentState.isCompleted) return;
+      if (currentState.isCompleted || currentState.showLevelCompletion) return;
       
       final newSelections = List<WordSearchSelection>.from(currentState.selections);
       
@@ -197,7 +197,7 @@ class WordSearchController extends StateNotifier<AsyncValue<WordSearchState>> {
 
   void forceSelectWord(int startRow, int startCol, int endRow, int endCol) {
     state.whenData((currentState) {
-      if (currentState.isCompleted) return;
+      if (currentState.isCompleted || currentState.showLevelCompletion) return;
       
       final selectedWord = _getSelectedWord(currentState.puzzle, WordSearchSelection(
         startRow: startRow,
@@ -239,7 +239,7 @@ class WordSearchController extends StateNotifier<AsyncValue<WordSearchState>> {
 
   void submitWordSelection(int startRow, int startCol, int endRow, int endCol) {
     state.whenData((currentState) {
-      if (currentState.isCompleted) return;
+      if (currentState.isCompleted || currentState.showLevelCompletion) return;
       
       final selection = WordSearchSelection(
         startRow: startRow,
@@ -283,7 +283,7 @@ class WordSearchController extends StateNotifier<AsyncValue<WordSearchState>> {
 
   void useHint() {
     state.whenData((currentState) {
-      if (currentState.isCompleted) return;
+      if (currentState.isCompleted || currentState.showLevelCompletion) return;
       
       // Find a word that hasn't been found yet
       final unfoundWords = <int>[];

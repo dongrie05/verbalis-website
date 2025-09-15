@@ -60,22 +60,38 @@ class _WordSearchPageState extends ConsumerState<WordSearchPage> {
                       
                       // Game grid
                       Expanded(
-                        child: WordSearchGrid(
-                          puzzle: s.puzzle,
-                          foundWordIndexes: s.foundWordIndexes,
-                          selections: s.selections,
-                          onCellTap: (row, col) {
-                            ref.read(wordSearchControllerProvider.notifier).selectCell(row, col);
-                          },
-                          onSelectionComplete: () {
-                            ref.read(wordSearchControllerProvider.notifier).submitSelection();
-                          },
-                          onRangeSelected: (sr, sc, er, ec) {
-                            // Authoritative validation with full coordinates
-                            ref.read(wordSearchControllerProvider.notifier)
-                               .submitWordSelection(sr, sc, er, ec);
-                          },
-                        ),
+                        child: s.isCompleted 
+                          ? Container(
+                              decoration: BoxDecoration(
+                                color: colorScheme.surface.withValues(alpha: 0.5),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Center(
+                                child: Text(
+                                  'Nível Concluído!',
+                                  style: theme.textTheme.headlineMedium?.copyWith(
+                                    color: colorScheme.primary,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            )
+                          : WordSearchGrid(
+                              puzzle: s.puzzle,
+                              foundWordIndexes: s.foundWordIndexes,
+                              selections: s.selections,
+                              onCellTap: (row, col) {
+                                ref.read(wordSearchControllerProvider.notifier).selectCell(row, col);
+                              },
+                              onSelectionComplete: () {
+                                ref.read(wordSearchControllerProvider.notifier).submitSelection();
+                              },
+                              onRangeSelected: (sr, sc, er, ec) {
+                                // Authoritative validation with full coordinates
+                                ref.read(wordSearchControllerProvider.notifier)
+                                   .submitWordSelection(sr, sc, er, ec);
+                              },
+                            ),
                       ),
                       
                     ],
