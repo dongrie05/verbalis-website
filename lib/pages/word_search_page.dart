@@ -43,6 +43,7 @@ class _WordSearchPageState extends ConsumerState<WordSearchPage> {
             error: (e, _) => Center(child: Text('Erro: $e')),
             data: (s) {
               print('DEBUG: WordSearchPage state - isCompleted: ${s.isCompleted}, showLevelCompletion: ${s.showLevelCompletion}');
+              print('DEBUG: Page build timestamp: ${DateTime.now().millisecondsSinceEpoch}');
               
               if (s.showLevelCompletion) {
                 print('DEBUG: Showing level completion screen');
